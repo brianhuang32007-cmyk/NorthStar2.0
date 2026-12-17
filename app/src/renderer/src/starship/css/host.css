@@ -1,0 +1,18 @@
+/* Fits the Starship pages into Northstar's window: they fill the area under the header and scroll there. */
+.ss { position: absolute; inset: 0; background: transparent; line-height: 1.5; }
+.ss .ss-page { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable both-edges; padding: 40px 30px 96px; }
+.ss .ss-page:has(> .ss-inb) { padding-top: 28px; padding-bottom: 40px; }
+.ss .ss-page > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+.ss .ss-h1, .ss h1 { font-size: 48px; }                              /* Northstar's Heading size */
+.ss .ss-dash .ss-dash-greet { font-size: 48px; }
+.ss .ss-inb .ss-h1 { font-size: 34px; }                              /* the inbox keeps its compact top */
+.oi { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Pop-ups (event details, the composer, task forms) cover the whole window, header included. */
+.ss [class$="-overlay"], .ss [class*="-overlay "] { position: fixed; -webkit-app-region: no-drag; }
+main:has(.ss [class*="-overlay"]) { z-index: 30; }
+
+.ss-toast { position: fixed; right: var(--toast-right, 28px); bottom: var(--toast-bottom, 28px); z-index: 80; max-width: 380px; padding: 11px 18px; border-radius: 18px; border: 0.8px solid var(--line);
+  background: var(--raised); color: var(--ink); font: 500 13.5px/1.45 var(--font-sans); box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
+.ss .ss-inb-save { display: inline-flex; align-items: center; gap: 7px; }
+.ss [data-save][aria-pressed="true"] svg { color: var(--ss-accent); fill: currentColor; }

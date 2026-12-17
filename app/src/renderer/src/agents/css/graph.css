@@ -1,0 +1,16 @@
+/* Memory as a graph (views/graph.js). The colours inside the drawing are in that file. */
+.gv-root { height: 100%; min-height: 260px; padding-bottom: 22px; outline: none; }
+.gv-stage { position: relative; height: 100%; overflow: hidden; border: 0.8px solid var(--line); border-radius: 18px; background: var(--surface); }
+.gv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; } .gv-canvas.gv-pointing { cursor: pointer; } .gv-canvas.gv-grabbing { cursor: grabbing; }
+.gv-top { position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 12px; } .ag .gv-search { width: 200px; height: 32px; background: var(--raised); }
+.gv-stats { font-size: 12.5px; color: var(--faint); white-space: nowrap; } .gv-hint { position: absolute; top: 19px; right: 16px; font-size: 12px; color: var(--faint); pointer-events: none; } .gv-has-card .gv-hint, .gv-is-empty .gv-hint { display: none; }
+.gv-legend { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 230px); } .ag .gv-chip { background: var(--raised); } .gv-chip .gv-n { color: var(--faint); } .gv-chip.gv-off { opacity: .5; }
+.gv-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; } .gv-dot.gv-diamond { width: 7px; height: 7px; border-radius: 1px; transform: rotate(45deg); border: 1px solid var(--muted); }
+.gv-controls { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 2px; padding: 3px; border: 0.8px solid var(--line); border-radius: 999px; background: var(--raised); } .ag .gv-controls .btn { border: 0; background: none; } .ag .gv-controls .btn:hover { background: var(--wash-2); } .ag .btn.gv-icon { width: 28px; padding: 0; }
+.gv-card { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; width: 290px; max-width: calc(100% - 24px); max-height: calc(100% - 70px); padding: 14px 16px 16px; border: 0.8px solid var(--line); border-radius: 14px; background: var(--raised); }
+.gv-card-body { flex: 1; min-height: 0; overflow: auto; margin-right: -8px; padding-right: 8px; } .gv-card-head { display: flex; align-items: center; margin-bottom: 8px; } .gv-grow { flex: 1; }
+.gv-card-text { font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; } .gv-card-title { font: 500 19px/1.25 var(--font-display); letter-spacing: -.02em; } .gv-sub { margin: 14px 0 6px; font-size: 12.5px; color: var(--faint); }
+.gv-fields { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 10px 0 0; font-size: 13px; color: var(--muted); } .gv-fields dd { margin: 0; }
+.gv-chips { display: flex; flex-wrap: wrap; gap: 5px; } .gv-rows { margin: 0 -8px; } .gv-row { display: flex; align-items: baseline; gap: 9px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 13px; line-height: 1.4; } .gv-row:hover { background: var(--wash-2); } .gv-more { padding: 4px 8px; font-size: 12.5px; color: var(--faint); }
+.gv-actions { flex: none; margin-top: 12px; padding-top: 12px; border-top: 0.8px solid var(--line); }
+.gv-empty { position: absolute; inset: 0; } .gv-empty-sub { margin-top: 4px; font-size: 13px; color: var(--faint); } .gv-is-empty :is(.gv-top, .gv-legend, .gv-controls, .gv-canvas) { display: none; }

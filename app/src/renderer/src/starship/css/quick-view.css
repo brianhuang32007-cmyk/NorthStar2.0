@@ -1,0 +1,75 @@
+/* Quick View: the Dashboard's cards, the Calendar and the Inbox at a glance, under the chat box (QuickView.tsx). */
+.qv-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.qv-track::-webkit-scrollbar { display: none; }
+.qv-page { flex: 0 0 100%; min-width: 0; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; box-sizing: border-box; }
+
+/* Quick View body: the pages' own .ss scope, so they look as they do in the main window. Compact for the smaller window. */
+.qv-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.qv-body.ss { position: relative; inset: auto; overflow: hidden; background: transparent; color: var(--ink); font-size: 14px; }   /* the .ss is a full-window layer; here it is just the panel body */
+.qv-body .qv-track { flex: 1; }
+.qv-body.ss .qv-cal .ss-cal-head { gap: 14px; padding-bottom: 12px; margin-bottom: 12px; }
+.qv-body.ss .qv-cal .ss-cal-title-row { margin-top: 4px; }
+.qv-body.ss .qv-cal .ss-cal-label { font-size: 15px; min-width: 0; }
+.qv-body.ss .qv-cal .ss-cal-body { grid-template-columns: minmax(0, 1fr); }
+.qv-body.ss .qv-cal .ss-cal-side { display: none; }
+.qv-body.ss .qv-cal .ss-cal-gate { min-height: 240px; padding: 28px 20px; }
+.qv-body .ss-caldet-overlay, .qv-body .ss-calform-overlay { border-radius: 0 0 18px 18px; }
+.qv-body.ss .qv-cal .ss-cal-head-main { display: none; }                 /* no big page title in Quick View */
+.qv-body.ss .qv-cal .ss-cal-head { justify-content: flex-start; }
+.qv-body.ss .qv-cal .ss-cal-head-side { flex: 1; justify-content: space-between; align-items: center; }
+.qv-body.ss .qv-cal .ss-cal-period { text-align: left; }
+.qv-body.ss .qv-cal .ss-cal-period .ss-eyebrow { font-size: 10.5px; }
+
+/* Quick View is one fixed size (both pages). The calendar fills it exactly: every level below
+   the page is a flex column, so the hour grid / month grid take whatever height is left. The
+   calendar's own chat box is hidden: the chat box above does that job. */
+.qv-body.ss .qv-page.qv-cal { display: flex; flex-direction: column; overflow: hidden; padding: 12px 16px 14px; }
+.qv-body.ss .qv-cal .ss-cal { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.qv-body.ss .qv-cal .ss-cal-head { flex: none; }
+.qv-body.ss .qv-cal .ss-cal-body { flex: 1; min-height: 0; display: flex; align-items: stretch; }
+.qv-body.ss .qv-cal .ss-cal-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.qv-body.ss .qv-cal .ss-cal-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.qv-body.ss .qv-cal .ss-cal-grid, .qv-body.ss .qv-cal .ss-cal-month { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.qv-body.ss .qv-cal .ss-cal-grid-head, .qv-body.ss .qv-cal .ss-cal-allday, .qv-body.ss .qv-cal .ss-cal-month-head { flex: none; }
+.qv-body.ss .qv-cal .ss-cal-scroll { flex: 1; min-height: 0; max-height: none; }
+.qv-body.ss .qv-cal .ss-cal-month-body { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); overflow: hidden; }
+.qv-body.ss .qv-cal .ss-cal-cell { min-height: 0; overflow: hidden; padding: 5px 7px 4px; }
+.qv-body.ss .qv-cal .ss-cal-gate { flex: 1; min-height: 0; }
+.qv-body.ss .qv-cal .ss-calchat { display: none; }
+.qv-body.ss .qv-track, .qv-body.ss .qv-cal .ss-cal-scroll { scrollbar-width: none; }   /* the .ss * sets thin scrollbars */
+.qv-body.ss .qv-cal .ss-cal-cell-num { font-size: 13px; }
+.qv-body.ss .qv-cal .ss-cal-cell-ev { font-size: 11.5px; line-height: 1.25; min-height: 0; }
+.qv-body.ss .qv-cal .ss-cal-cell { gap: 1px; }
+
+/* Quick View Email: the Inbox page filling the same fixed panel. No big title; the list
+   and the open conversation side by side, each scrolling inside. */
+.qv-body.ss .qv-page.qv-mail { display: flex; flex-direction: column; overflow: hidden; padding: 12px 16px 14px; }
+.qv-body.ss .qv-mail .ss-inb { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.qv-body.ss .qv-mail .ss-inb-head { flex: none; margin-bottom: 10px; padding-bottom: 10px; justify-content: flex-end; }
+.qv-body.ss .qv-mail .ss-inb-head > div:first-child { display: none; }
+.qv-body.ss .qv-mail .ss-inb-bar { flex: none; gap: 8px; margin-bottom: 12px; padding-bottom: 12px; }
+.qv-body.ss .qv-mail .ss-inb-body { flex: 1; min-height: 0; grid-template-columns: minmax(300px, .8fr) minmax(0, 1.3fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 14px; }
+.qv-body.ss .qv-mail .ss-inb-off .ss-inb-body, .qv-body.ss .qv-mail.ss-inb-off .ss-inb-body { grid-template-columns: minmax(0, 1fr); }
+.qv-body.ss .qv-mail .ss-inb-list, .qv-body.ss .qv-mail .ss-inb-reader { height: auto; min-height: 0; }
+.qv-body.ss .qv-mail .ss-inb-rows, .qv-body.ss .qv-mail .ss-inb-reader-scroll { flex: 1; min-height: 0; max-height: none; }
+.qv-body.ss .qv-mail .ss-inb-subject { font-size: 21px; }
+.qv-body.ss .qv-mail .ss-inb-refresh { display: none; }   /* Quick View's own Refresh runs it */
+/* Quick View Inbox, compact: no account row or page header (both stay in the app), Compose and
+   the menus on one toolbar row, the AI categories as a drop-down (compactInbox in index.ts). */
+.qv-body.ss .qv-mail .ss-inb-head, .qv-body.ss .qv-mail .ss-inb-filters { display: none; }
+.qv-body.ss .qv-mail .ss-inb-bar { margin-bottom: 12px; padding-bottom: 0; border-bottom: 0; }
+.qv-body.ss .qv-mail .ss-inb-bar-row { gap: 8px; flex-wrap: nowrap; }
+.qv-body.ss .qv-mail .ss-inb-compose { height: 38px; padding: 0 16px; }
+.qv-body.ss .qv-cat-drop .oi { font-size: 13px; color: var(--ss-accent); vertical-align: 0; }
+.qv-body.ss .qv-cat-menu { min-width: 280px; max-height: 360px; overflow-y: auto; }
+.qv-body.ss .qv-cat-item { display: flex; justify-content: space-between; gap: 12px; }
+.qv-body.ss .qv-cat-item small { color: var(--ss-faint); font-variant-numeric: tabular-nums; }
+
+/* Quick View Dashboard: the Dashboard, only its "For you to approve" feed, scrolling inside
+   the same fixed panel. The greeting, ask box and next-event card are hidden (the bar asks). */
+.qv-body.ss .qv-page.qv-approve { padding: 6px 16px 14px; }
+.qv-body.ss .qv-approve .ss-dash-hello, .qv-body.ss .qv-approve .ss-dash-ask, .qv-body.ss .qv-approve .ss-dash-next { display: none; }
+.qv-body.ss .qv-approve .ss-dash { padding: 0; max-width: none; margin: 0; }
+.qv-body.ss .qv-approve .ss-dash-feed { margin-top: 0; padding-top: 0; }
+/* Pop-ups stay inside the panel: the chat box above keeps working. */
+.qv-body.ss [class$="-overlay"], .qv-body.ss [class*="-overlay "] { position: absolute; }

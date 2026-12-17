@@ -1,0 +1,22 @@
+{
+  "name": "northstar-store",
+  "private": true,
+  "type": "module",
+  "description": "Northstar agent store: publish, browse, buy and install agents (Vercel Functions + Postgres + Stripe)",
+  "scripts": {
+    "dev": "tsx watch dev.ts",
+    "start": "tsx dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.1",
+    "stripe": "^23.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

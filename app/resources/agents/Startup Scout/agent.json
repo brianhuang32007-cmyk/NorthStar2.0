@@ -1,0 +1,305 @@
+{
+  "id": "startup-scout",
+  "name": "Startup Scout",
+  "icon": "rocket",
+  "description": "Scouts startups every day: funding rounds from pre-seed to Series C, acquisitions, YC companies and upcoming startups to watch.",
+  "chat": {
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "chat"
+    ],
+    "placeholder": "Ask about a startup or a round, or say \"track Cursor\" or \"more fintech, less crypto\"",
+    "suggestions": [
+      "What raised money this week?",
+      "Which YC startups should I watch?",
+      "Explain how a SAFE works with an example",
+      "What do you remember about me?"
+    ]
+  },
+  "actions": [
+    {
+      "id": "morning",
+      "label": "Daily scout",
+      "description": "1 acquisition, 3 funding raises and 3 startups to watch",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "morning"
+      ]
+    },
+    {
+      "id": "funding",
+      "label": "Funding rounds",
+      "description": "Notable raises from pre-seed to Series C in the last few days",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "funding"
+      ]
+    },
+    {
+      "id": "acquisitions",
+      "label": "Acquisitions",
+      "description": "Startup acquisitions announced this week",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "acquisitions"
+      ]
+    },
+    {
+      "id": "new",
+      "label": "New startups",
+      "description": "The current YC batch, fresh pre-seed and seed companies, and launches",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "new"
+      ]
+    },
+    {
+      "id": "watchlist",
+      "label": "Watchlist check",
+      "description": "Fresh news on only the startups you're tracking",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "watchlist"
+      ]
+    },
+    {
+      "id": "feed",
+      "label": "Refresh feed",
+      "description": "Rebuild the feed of startups to watch and startup news",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "feed-refresh"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "id": "briefings",
+      "title": "Briefings",
+      "type": "markdown-dir",
+      "path": "briefings"
+    },
+    {
+      "id": "stories",
+      "title": "News",
+      "type": "records",
+      "path": "stories.json",
+      "newestFirst": true,
+      "titleKey": "title",
+      "linkKey": "url",
+      "badgeKey": "category",
+      "fields": [
+        "date",
+        "tickers",
+        "importance",
+        "summary"
+      ],
+      "filterKey": "category"
+    },
+    {
+      "id": "memory",
+      "title": "Memory",
+      "type": "records",
+      "path": "memory.json",
+      "newestFirst": true,
+      "titleKey": "text",
+      "badgeKey": "kind",
+      "fields": [
+        "date"
+      ],
+      "filterKey": "kind",
+      "recordActions": [
+        {
+          "label": "Forget",
+          "confirm": true,
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "forget",
+            "{text}"
+          ]
+        }
+      ],
+      "views": [
+        {
+          "id": "list",
+          "title": "Cards",
+          "type": "list"
+        },
+        {
+          "id": "files",
+          "title": "Files",
+          "type": "files",
+          "path": "memory",
+          "sync": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "memory-sync"
+          ]
+        },
+        {
+          "id": "graph",
+          "title": "Graph",
+          "type": "graph",
+          "groupKey": "kind",
+          "labelKey": "text",
+          "source": "files"
+        }
+      ]
+    },
+    {
+      "id": "watchlist",
+      "title": "Watchlist",
+      "type": "records",
+      "path": "watchlist.json",
+      "titleKey": "symbol",
+      "badgeKey": "type",
+      "fields": [
+        "name",
+        "note"
+      ],
+      "filterKey": "type",
+      "recordActions": [
+        {
+          "label": "Remove",
+          "confirm": true,
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "unwatch",
+            "{symbol}"
+          ]
+        }
+      ],
+      "trackedTitle": "Startups you track",
+      "trackedHint": "Startup Scout follows these for funding, launches and acquisitions.",
+      "add": {
+        "label": "Add",
+        "placeholder": "Search for a startup, e.g. Scale AI",
+        "command": [
+          "{python}",
+          "-u",
+          "agent_cli.py",
+          "watch-json"
+        ],
+        "search": {
+          "what": "startups",
+          "types": [
+            "preseed",
+            "seed",
+            "series-a",
+            "series-b",
+            "series-c",
+            "growth",
+            "yc",
+            "acquired",
+            "other"
+          ],
+          "value": "the startup's name as it is commonly written, e.g. Scale AI"
+        }
+      }
+    }
+  ],
+  "inbox": "inbox.json",
+  "feedback": {
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feedback"
+    ]
+  },
+  "schedule": {
+    "label": "Runs itself on your schedule while Northstar is open",
+    "file": "schedule.json",
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "schedule",
+      "{state}"
+    ]
+  },
+  "model": {
+    "file": "model.json",
+    "default": "claude-sonnet-5-5",
+    "options": [
+      {
+        "id": "claude-fable-5-2",
+        "label": "Fable 5.2",
+        "note": "Most capable, uses the most of your plan"
+      },
+      {
+        "id": "claude-opus-5-5",
+        "label": "Opus 5.5",
+        "note": "Very capable, heavier usage"
+      },
+      {
+        "id": "claude-sonnet-5-5",
+        "label": "Sonnet 5.5",
+        "note": "Balanced (default)"
+      },
+      {
+        "id": "claude-haiku-5-5",
+        "label": "Haiku 5.5",
+        "note": "Fastest and lightest"
+      }
+    ],
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "model",
+      "{model}"
+    ]
+  },
+  "feed": {
+    "file": "feed.json",
+    "algorithm": "feed.md",
+    "refresh": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-refresh"
+    ],
+    "vote": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-vote"
+    ],
+    "title": "Startups to watch",
+    "empty": "With Autonomy on, your startup feed fills by itself after each scheduled run. Or press Refresh to build it now.",
+    "more": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-more"
+    ]
+  },
+  "watchlist": {
+    "file": "saved.json"
+  }
+}

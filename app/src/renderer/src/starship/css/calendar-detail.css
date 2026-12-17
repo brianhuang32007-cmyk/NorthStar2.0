@@ -1,0 +1,55 @@
+/* Northstar calendar: the event detail card. Prefix ss-caldet-. */
+.ss-caldet-overlay { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .62); animation: ss-caldet-fade .18s ease both; }
+.ss-caldet-panel { width: min(540px, 100%); max-height: min(680px, calc(100vh - 80px)); display: flex; flex-direction: column; overflow: hidden;
+  background: #0b0b0d; border: 0.8px solid rgba(255, 255, 255, .14); border-radius: 18px; box-shadow: 0 30px 90px rgba(0, 0, 0, .6); animation: ss-caldet-rise .22s ease both; }
+.ss-caldet-head { position: relative; padding: 22px 26px 16px; border-bottom: 0.8px solid var(--ss-line); }
+.ss-caldet-title { margin: 8px 44px 0 0; font: 500 26px/1.15 var(--ss-display, inherit); letter-spacing: -0.035em; color: var(--ss-ink); overflow-wrap: anywhere; }
+.ss-caldet-close { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: var(--ss-muted); font-size: 22px; line-height: 1; cursor: pointer; }
+.ss-caldet-close:hover { background: rgba(255, 255, 255, .08); color: var(--ss-ink); }
+.ss-caldet-body { padding: 8px 26px 12px; overflow-y: auto; }
+.ss-caldet-row { display: flex; gap: 14px; padding: 14px 0; border-bottom: 0.8px solid var(--ss-line); }
+.ss-caldet-row:last-child { border-bottom: 0; }
+.ss-caldet-ico { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: rgba(255, 255, 255, .06); color: var(--ss-muted); font-size: 16px; }
+.ss-caldet-main { min-width: 0; flex: 1; }
+.ss-caldet-label { font: 500 11.5px/1.2 var(--ss-font); letter-spacing: .12em; text-transform: uppercase; color: var(--ss-faint); margin-bottom: 5px; }
+.ss-caldet-value { font: 500 15px/1.4 var(--ss-font); color: var(--ss-ink); overflow-wrap: anywhere; display: flex; align-items: center; gap: 8px; }
+.ss-caldet-sub { margin-top: 3px; font: 400 13px/1.4 var(--ss-font); color: var(--ss-muted); overflow-wrap: anywhere; }
+.ss-caldet-notes { font: 400 14px/1.55 var(--ss-font); color: var(--ss-warm, var(--ss-ink)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ss-caldet-link { color: var(--ss-accent); text-decoration: underline; text-underline-offset: 3px; }
+.ss-caldet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.ss-caldet-chip { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; border: 0.8px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .06);
+  color: var(--ss-ink); font: 500 13px/1 var(--ss-font); text-decoration: none; }
+.ss-caldet-chip:hover { background: rgba(255, 255, 255, .12); }
+.ss-caldet-chip-main { background: #fff; color: #000; border-color: #fff; }
+.ss-caldet-chip-main:hover { background: #fff; opacity: .9; }
+.ss-caldet-guests { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.ss-caldet-guest { display: flex; align-items: center; gap: 10px; }
+.ss-caldet-avatar { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--ss-ink); font: 500 12px/1 var(--ss-font); }
+.ss-caldet-guest-name { flex: 1; min-width: 0; font: 400 14px/1.3 var(--ss-font); color: var(--ss-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-caldet-rsvp { font: 500 12px/1 var(--ss-font); color: var(--ss-faint); }
+.ss-caldet-rsvp-accepted { color: var(--ss-ok); }
+.ss-caldet-rsvp-declined { color: var(--ss-bad); }
+.ss-caldet-rsvp-tentative { color: var(--ss-warn); }
+.ss-caldet-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.ss-caldet-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 26px 20px; border-top: 0.8px solid var(--ss-line); }
+.ss-caldet-foot a.ss-btn { text-decoration: none; display: inline-flex; align-items: center; }
+@keyframes ss-caldet-fade { from { opacity: 0; } }
+@keyframes ss-caldet-rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .ss-caldet-overlay, .ss-caldet-panel { animation: none; } }
+
+/* the AI option at the top of the event form */
+.ss-calform-ai { display: flex; gap: 10px; align-items: center; padding: 12px 14px; margin-bottom: 4px; border-radius: 14px; border: 0.8px solid rgba(226, 109, 69, .4); background: rgba(226, 109, 69, .07); }
+.ss-calform-ai-ico { flex: none; color: var(--ss-accent); font-size: 17px; display: inline-flex; }
+.ss-calform-ai input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ss-ink); font: 400 14.5px/1.4 var(--ss-font); }
+.ss-calform-ai input::placeholder { color: var(--ss-faint); }
+.ss-calform-ai button { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #fff; color: #000; font: 500 13px/1 var(--ss-font); cursor: pointer; }
+.ss-calform-ai button:disabled { opacity: .45; cursor: default; }
+.ss-calform-or { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; color: var(--ss-faint); font: 500 11.5px/1 var(--ss-font); letter-spacing: .12em; text-transform: uppercase; }
+.ss-calform-or::before, .ss-calform-or::after { content: ""; flex: 1; height: 1px; background: var(--ss-line); }
+
+/* the calendar fills the window: the hour grid takes the height that is left and scrolls */
+.ss .ss-cal-scroll { max-height: none; height: max(240px, calc(100vh - 478px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .22) transparent; }
+.ss .ss-cal-scroll::-webkit-scrollbar { display: block; width: 8px; }
+.ss .ss-cal-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .2); border-radius: 8px; }
+.ss .ss-cal .ss-h1 { font-size: 40px; }
+.ss .ss-cal-empty-note { padding: 6px 0 2px; color: var(--ss-faint); font: 400 13.5px/1.5 var(--ss-font); }

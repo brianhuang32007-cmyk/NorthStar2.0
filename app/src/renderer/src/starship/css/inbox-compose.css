@@ -1,0 +1,126 @@
+/* Northstar inbox: the composer (prefix ss-mailc-) and the conversation view (prefix ss-inb-msg). */
+.ss-mailc-overlay { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .62); animation: ss-mailc-fade .18s ease both; }
+.ss-mailc-panel { width: min(680px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden;
+  background: #0b0b0d; border: 0.8px solid rgba(255, 255, 255, .14); border-radius: 18px; box-shadow: 0 30px 90px rgba(0, 0, 0, .6); animation: ss-mailc-rise .22s ease both; }
+.ss-mailc-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 24px 14px; border-bottom: 0.8px solid var(--ss-line); }
+.ss-mailc-title { margin: 6px 0 0; font: 500 24px/1.15 var(--ss-display, inherit); letter-spacing: -0.035em; color: var(--ss-ink); }
+.ss-mailc-close { width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: var(--ss-muted); font-size: 22px; line-height: 1; cursor: pointer; }
+.ss-mailc-close:hover { background: rgba(255, 255, 255, .08); color: var(--ss-ink); }
+.ss-mailc-scroll { padding: 14px 24px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.ss-mailc-fields { display: flex; flex-direction: column; border: 0.8px solid var(--ss-line); border-radius: 14px; overflow: hidden; }
+.ss-mailc-field { display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 44px; border-bottom: 0.8px solid var(--ss-line); }
+.ss-mailc-field:last-child { border-bottom: 0; }
+.ss-mailc-field[hidden] { display: none; }
+.ss-mailc-field label { flex: none; width: 58px; font: 500 12.5px/1 var(--ss-font); color: var(--ss-faint); }
+.ss-mailc-input { flex: 1; min-width: 0; height: 40px; background: none; border: 0; outline: 0; color: var(--ss-ink); font: 400 14.5px/1.4 var(--ss-font); }
+.ss-mailc-input::placeholder, .ss-mailc-body::placeholder, .ss-mailc-chat-input::placeholder { color: var(--ss-faint); }
+.ss-mailc-mini { flex: none; height: 28px; padding: 0 11px; border-radius: 999px; border: 0.8px solid var(--ss-line); background: none; color: var(--ss-muted); font: 500 12.5px/1 var(--ss-font); cursor: pointer; }
+.ss-mailc-mini:hover { color: var(--ss-ink); background: rgba(255, 255, 255, .06); }
+.ss-mailc-mini[hidden] { display: none; }
+.ss-mailc-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ss-mailc-mode { display: flex; flex-direction: column; gap: 3px; padding: 11px 14px; border-radius: 14px; border: 0.8px solid var(--ss-line); background: rgba(255, 255, 255, .03); color: var(--ss-muted); text-align: left; cursor: pointer; }
+.ss-mailc-mode b { font: 500 14px/1.2 var(--ss-font); color: var(--ss-warm, var(--ss-ink)); }
+.ss-mailc-mode small { font: 400 12.5px/1.3 var(--ss-font); color: var(--ss-faint); }
+.ss-mailc-mode.is-on { border-color: rgba(226, 109, 69, .6); background: rgba(226, 109, 69, .1); }
+.ss-mailc-mode.is-on b { color: var(--ss-ink); }
+.ss-mailc-pane { display: flex; flex-direction: column; gap: 10px; }
+.ss-mailc-pane[hidden], .ss-mailc-tools[hidden], .ss-mailc-body[hidden], .ss-mailc-draft-label[hidden] { display: none; }
+.ss-mailc-chat { display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto; }
+.ss-mailc-chat-empty { padding: 4px 2px; font: 400 13.5px/1.5 var(--ss-font); color: var(--ss-muted); }
+.ss-mailc-bubble { max-width: 86%; padding: 9px 13px; border-radius: 14px; font: 400 14px/1.45 var(--ss-font); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ss-mailc-bubble-me { align-self: flex-end; background: rgba(255, 255, 255, .1); color: var(--ss-ink); border-bottom-right-radius: 5px; }
+.ss-mailc-bubble-ai { align-self: flex-start; background: rgba(226, 109, 69, .1); border: 0.8px solid rgba(226, 109, 69, .3); color: var(--ss-warm, var(--ss-ink)); border-bottom-left-radius: 5px; }
+.ss-mailc-typing::after { content: "…"; }
+.ss-mailc-chat-row { display: flex; gap: 10px; align-items: stretch; padding: 8px 8px 8px 14px; border-radius: 16px; border: 0.8px solid rgba(226, 109, 69, .45); background: rgba(226, 109, 69, .06); }
+.ss-mailc-chat-input { flex: 1; min-width: 0; resize: none; background: none; border: 0; outline: 0; color: var(--ss-ink); font: 400 14.5px/1.45 var(--ss-font); padding: 6px 0; }
+.ss-mailc-ai-btn { flex: none; align-self: flex-end; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 15px; border-radius: 999px; border: 0; background: #fff; color: #000; font: 500 13.5px/1 var(--ss-font); cursor: pointer; }
+.ss-mailc-ai-btn:disabled, .ss-mailc-tool:disabled { opacity: .5; cursor: default; }
+.ss-mailc-draft-label { font: 500 11.5px/1 var(--ss-font); letter-spacing: .12em; text-transform: uppercase; color: var(--ss-faint); margin-top: 2px; }
+.ss-mailc-body { width: 100%; min-height: 200px; resize: vertical; padding: 14px 16px; border-radius: 14px; border: 0.8px solid var(--ss-line); background: rgba(255, 255, 255, .03); color: var(--ss-ink); outline: 0;
+  font: 400 15px/1.6 var(--ss-font); }
+.ss-mailc-body:focus, .ss-mailc-fields:focus-within { border-color: rgba(255, 255, 255, .3); }
+.ss-mailc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ss-mailc-tools-gap { flex: none; width: 4px; }
+.ss-mailc-tool { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: 999px; border: 0.8px solid rgba(226, 109, 69, .5); background: rgba(226, 109, 69, .08); color: var(--ss-ink); font: 500 13px/1 var(--ss-font); cursor: pointer; }
+.ss-mailc-tool svg, .ss-mailc-ai-btn svg { font-size: 14px; }
+.ss-mailc-tool svg { color: var(--ss-accent); }
+.ss-mailc-tool:hover:not(:disabled) { background: rgba(226, 109, 69, .16); }
+.ss-mailc-revise { flex: 1; min-width: 180px; height: 34px; padding: 0 12px; border-radius: 999px; border: 0.8px solid var(--ss-line); }
+.ss-mailc-error { padding: 10px 14px; border-radius: 12px; background: rgba(239, 143, 143, .1); border: 0.8px solid rgba(239, 143, 143, .4); color: #f6b7b7; font: 400 13.5px/1.45 var(--ss-font); }
+.ss-mailc-error[hidden] { display: none; }
+.ss-mailc-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 24px 18px; border-top: 0.8px solid var(--ss-line); }
+.ss-mailc-foot-btns { display: flex; gap: 8px; flex: none; }
+.ss-mailc-note { font: 400 12.5px/1.4 var(--ss-font); color: var(--ss-faint); }
+.ss-mailc-confirm-text { font: 500 14px/1.4 var(--ss-font); color: var(--ss-ink); overflow-wrap: anywhere; }
+@keyframes ss-mailc-fade { from { opacity: 0; } }
+@keyframes ss-mailc-rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .ss-mailc-overlay, .ss-mailc-panel { animation: none; } }
+
+/* ---------- the conversation ---------- */
+.ss .ss-inb-thread-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 26px 16px; border-bottom: 0.8px solid var(--ss-line); }
+.ss .ss-inb-thread-head .ss-inb-subject { margin: 0; }
+.ss .ss-inb-thread-meta { margin-top: 6px; font: 400 13px/1.3 var(--ss-font); color: var(--ss-faint); }
+.ss .ss-inb-thread-actions { display: flex; gap: 8px; flex: none; }
+.ss .ss-inb-thread-actions a.ss-btn { text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+.ss .ss-inb-thread { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 500px); min-height: 220px; overflow-y: auto; }
+.ss .ss-inb-msg { border: 0.8px solid var(--ss-line); border-radius: 14px; background: rgba(255, 255, 255, .025); overflow: hidden; }
+.ss .ss-inb-msg-mine { background: rgba(226, 109, 69, .05); border-color: rgba(226, 109, 69, .22); }
+.ss .ss-inb-msg-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.ss .ss-inb-msg-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ss .ss-inb-msg-name { font: 500 14.5px/1.3 var(--ss-font); color: var(--ss-ink); }
+.ss .ss-inb-msg-sub { font: 400 12.5px/1.3 var(--ss-font); color: var(--ss-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss .ss-inb-msg-time { flex: none; font: 400 12.5px/1 var(--ss-font); color: var(--ss-faint); }
+.ss .ss-inb-msg-body { padding: 4px 16px 16px 62px; }
+.ss .ss-inb-msg-text { font: 400 15px/1.6 var(--ss-font); color: var(--ss-warm, var(--ss-ink)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ss .ss-inb-msg-frame { display: block; width: 100%; border: 0; border-radius: 10px; background: #fff; }
+.ss .ss-inb-msg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.ss .ss-inb-reply-row { padding: 0 18px 18px; display: flex; gap: 8px; }
+
+.ss .ss-inb-msg { flex: none; }
+.ss .ss-inb-msg-head .ss-inb-avatar { flex: none; }
+
+/* ---------- inbox layout: both panels fill the window and scroll inside ---------- */
+.ss .ss-inb-list, .ss .ss-inb-reader { height: var(--ss-inb-h, 520px); display: flex; flex-direction: column; overflow: hidden; }
+.ss .ss-inb-reader[hidden] { display: none; }
+.ss .ss-inb-list-head, .ss .ss-inb-thread-head { flex: none; }
+.ss .ss-inb-rows { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+.ss .ss-inb-thread { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+.ss .ss-inb-off .ss-inb-list { height: auto; min-height: 380px; }
+/* list rows: show the whole subject and two lines of the preview */
+.ss .ss-inb-row { height: auto; }
+.ss .ss-inb-row-subject { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; display: block; }
+.ss .ss-inb-row-preview { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ss .ss-inb-row-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* conversation: messages are never clipped */
+.ss .ss-inb-subject { overflow-wrap: anywhere; white-space: normal; }
+.ss .ss-inb-msg { overflow: visible; }
+.ss .ss-inb-msg-head { align-items: flex-start; }
+.ss .ss-inb-msg-open .ss-inb-msg-sub { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.ss .ss-inb-msg-body { padding: 4px 16px 16px 16px; }
+.ss .ss-inb-msg-text { overflow: visible; }
+.ss .ss-inb-msg-frame { min-height: 40px; }
+.ss .ss-inb-thread-head { flex-wrap: wrap; }
+.ss .ss-inb-empty { margin: auto; padding: 32px 24px; text-align: center; }
+/* composer: boxes size to their content */
+.ss-mailc-body { min-height: 180px; resize: none; }
+.ss-mailc-chat-input { min-height: 44px; }
+.ss-mailc-chat { max-height: 190px; }
+.ss-mailc-scroll { min-height: 0; }
+/* compact top, so the list and conversation get the window's height */
+.ss .ss-inb .ss-h1 { font-size: 32px; }
+.ss .ss-inb-head { margin-bottom: 12px; padding-bottom: 12px; align-items: flex-end; }
+.ss .ss-inb-head .ss-eyebrow { margin-bottom: 2px; }
+.ss .ss-inb-bar { gap: 10px; margin-bottom: 14px; padding-bottom: 14px; }
+.ss .ss-inb-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ss .ss-inb-filters::-webkit-scrollbar { display: none; }
+.ss .ss-inb-filter { flex: none; }
+.ss-page:has(> .ss-inb) { padding-top: 104px; padding-bottom: 84px; }
+
+/* ---------- email zoom ---------- */
+.ss .ss-inb-zoom { display: inline-flex; align-items: center; height: 40px; padding: 3px; border-radius: 999px; border: 0.8px solid var(--ss-line); background: var(--ss-glass); }
+.ss .ss-inb-zoom button { height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--ss-ink); font: 500 16px/1 var(--ss-font); cursor: pointer; }
+.ss .ss-inb-zoom button:hover:not(:disabled) { background: var(--ss-glass-2); }
+.ss .ss-inb-zoom button:disabled { color: var(--ss-faint); cursor: default; }
+.ss .ss-inb-zoom .ss-inb-zoom-pct { min-width: 52px; font-size: 12.5px; color: var(--ss-muted); font-variant-numeric: tabular-nums; }
+.ss .ss-inb-msg-text { font-size: calc(15px * var(--ss-inb-zoom, 1)); }
+.ss .ss-inb-thread-actions { align-items: center; }

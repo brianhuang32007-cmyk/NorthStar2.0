@@ -1,0 +1,31 @@
+/* Northstar design tokens and shared primitives. See main/starship/README.md. */
+.ss {
+  --ss-bg: #12151a; --ss-ink: #ffffff; --ss-muted: rgba(255, 255, 255, 0.82); --ss-faint: rgba(255, 255, 255, 0.62);
+  --ss-line: rgba(255, 255, 255, 0.24); --ss-line-strong: rgba(255, 255, 255, 0.6);
+  --ss-glass: rgba(255, 255, 255, 0.075); --ss-glass-2: rgba(255, 255, 255, 0.13);
+  --ss-accent: #a9dcff; --ss-ok: #8fd6a8; --ss-warn: #e6c27a; --ss-bad: #e89a9a;
+  --ss-font: "DIN Alternate", "D-DIN", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ss-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --ss-radius: 6px;
+  position: fixed; inset: 0; background: var(--ss-bg); color: var(--ss-ink); font-family: var(--ss-font);
+  font-size: 15px; line-height: 1.5; letter-spacing: 0.01em; -webkit-font-smoothing: auto; text-rendering: optimizeLegibility; overflow: hidden;
+}
+.ss *, .ss *::before, .ss *::after { box-sizing: border-box; }
+.ss-panel { background: var(--ss-glass); border: 1px solid var(--ss-line); border-radius: var(--ss-radius);
+  backdrop-filter: blur(22px) saturate(120%); -webkit-backdrop-filter: blur(22px) saturate(120%); }
+.ss-eyebrow { font: 600 12px/1.2 var(--ss-font); letter-spacing: 0.24em; text-transform: uppercase; color: var(--ss-muted); }
+.ss-h1 { margin: 0; font: 600 clamp(30px, 4vw, 52px)/1.05 var(--ss-font); letter-spacing: 0.04em; text-transform: uppercase; }
+.ss-h2 { margin: 0; font: 600 17px/1.2 var(--ss-font); letter-spacing: 0.14em; text-transform: uppercase; }
+.ss-rule { height: 1px; background: var(--ss-line); border: 0; margin: 0; }
+.ss-btn { display: inline-flex; align-items: center; gap: 10px; padding: 11px 22px; border-radius: var(--ss-radius); cursor: pointer;
+  background: transparent; color: var(--ss-ink); border: 1px solid var(--ss-line-strong);
+  font: 600 12.5px/1 var(--ss-font); letter-spacing: 0.16em; text-transform: uppercase; transition: background .25s, color .25s, border-color .25s; }
+.ss-btn:hover { background: var(--ss-ink); color: #000; border-color: var(--ss-ink); }
+.ss-btn:focus-visible { outline: 1px solid var(--ss-ink); outline-offset: 3px; }
+.ss-btn-solid { background: var(--ss-ink); color: #000; border-color: var(--ss-ink); }
+.ss-btn-solid:hover { background: transparent; color: var(--ss-ink); }
+.ss-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--ss-line);
+  font: 600 11.5px/1.2 var(--ss-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ss-muted); }
+.ss-preview { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid var(--ss-line); border-radius: 3px;
+  font: 600 10.5px/1.2 var(--ss-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ss-muted); }
+.ss .oi { stroke-width: 1.4; }

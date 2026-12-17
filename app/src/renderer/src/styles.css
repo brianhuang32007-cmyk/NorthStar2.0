@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* Northstar design tokens, matched to sentient-os.ai. See app/DESIGN.md. Dark only, like Sentient. */
+:root {
+  --bg: #000000;
+  --surface: #121215;
+  --raised: #1C1C1F;
+  --ink: #FFFFFF;
+  --warm: #E8E5DF;
+  --muted: #A5A5AD;
+  --faint: #85858D;
+  --line: rgba(255, 255, 255, 0.165);
+  --glass: rgba(255, 255, 255, 0.075);
+  --glass-line: #464649;
+  --accent: #E26D45;
+  --accent-ink: #000000;
+  --soft: #1C1C1F;
+  --radius: 18px;
+  color-scheme: dark;
+}
+
+/* Light mode (theme.ts): warm paper, white cards, ink text, the same accent a shade deeper. Text is at least 4.5:1.
+   Swapping Tailwind's white and black turns every white overlay, hairline and button into its ink counterpart. */
+:root.light {
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --raised: #f0ede6;
+  --ink: #101013;
+  --warm: #26262b;
+  --muted: #55565f;
+  --faint: #5f606a;
+  --line: rgba(16, 16, 19, 0.17);
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-line: rgba(16, 16, 19, 0.21);
+  --accent: #b84620;
+  --accent-ink: #ffffff;
+  --soft: #f0ede6;
+  --color-white: #101013;
+  --color-black: #ffffff;
+  --color-amber-300: #8a5412;
+  --color-emerald-300: #19704a;
+  --color-emerald-400: #19704a;
+  color-scheme: light;
+}
+:root.light * { scrollbar-color: rgba(16, 16, 19, .22) transparent; }
+:root.light [class*="shadow-[0_24px_80px"] { box-shadow: 0 12px 40px rgba(16, 16, 19, .07); }
+:root.light .bg-black\/50, :root.light .bg-black\/60 { background-color: rgba(40, 38, 32, .38); }
+:root.light .text-glow { background-image: linear-gradient(90deg, #101013 0%, #a8691a 45%, #b84620 100%); }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-warm: var(--warm);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-glass: var(--glass);
+  --color-glass-line: var(--glass-line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-soft: var(--soft);
+  --radius-card: var(--radius);
+  --font-sans: "Satoshi", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cabinet Grotesk", "Satoshi", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cabinet Grotesk", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: rgba(226, 109, 69, 0.35); }
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
+
+.drag { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
+
+/* Headline style: Cabinet 500, tight tracking */
+.display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.045em; line-height: 1.08; }
+
+/* Warm gradient emphasis word ("life.") */
+.text-glow {
+  background: linear-gradient(90deg, #FFFFFF 0%, #F3C27A 45%, #E26D45 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Warm-gold selected state from Sentient's Knowledge window */
+.selected {
+  background: rgba(195, 161, 106, 0.075);
+  color: #F0E4D0;
+  box-shadow: inset 0 0 0 1px rgba(210, 177, 122, 0.08);
+}
+
+/* Diagonal hatch divider band */
+.stripes {
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 1px, transparent 1px 11px);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+
+/* Rainbow glow behind the primary CTA */
+@keyframes ns-breathe { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.06); } }
+@keyframes ns-spin { to { transform: rotate(360deg); } }
+
+/* Animatable gradient angle so a pill-shaped conic ring can rotate without rotating the pill itself */
+@property --ns-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ns-ring { to { --ns-angle: 360deg; } }
+.cta-glow {
+  position: absolute; inset: -10px -14px; border-radius: 999px; z-index: -1; filter: blur(18px);
+  background: conic-gradient(from 0deg, #FF8A3D, #FF3DA5, #8B5CF6, #3B82F6, #22D3EE, #FF8A3D);
+  animation: ns-breathe 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* The chat box (Ask.tsx): the chat and Quick View cross over while the box changes size around them. */
+.ask-page { position: absolute; top: 74px; left: 50%; translate: -50% 0; }
+.ask-page-in { opacity: 1; transition: opacity .26s ease-out .14s, translate .42s cubic-bezier(.4, 0, .1, 1); }
+.ask-page-out { opacity: 0; translate: -50% 8px; transition: opacity .15s ease-out, translate .2s ease-out; }

@@ -1,0 +1,100 @@
+/* Northstar calendar chat: the AI box docked at the bottom of the Calendar page.
+   See main/starship/README.md. Prefix ss-calchat-. Violet is the app's colour for AI.
+
+   Position: sticky inside the page flow (the page root is a direct child of the scrolling
+   .ss-page). Sticky offsets are measured from the scroller's padding edge, and .ss-page has
+   (--ss-deck + 62px) of bottom padding, so bottom: -32px rests the dock (--ss-deck + 30px)
+   above the window's bottom edge: clear of the floor (--ss-deck), its console lip (+14px)
+   and the 26px fade above the floor. The equal negative bottom margin lets the dock reach
+   into that padding, so it rests at the same height when the page is scrolled to its end. */
+.ss-calchat { --ss-calchat-ai: var(--ss-violet, #a995ff);
+  position: sticky; bottom: -32px; z-index: 3; margin-top: 22px; margin-bottom: -32px; }
+.ss-calchat-dock { position: relative; border-radius: var(--ss-radius); overflow: hidden;
+  background: linear-gradient(160deg, rgba(169, 149, 255, .12), rgba(255, 255, 255, .05) 55%, rgba(108, 188, 255, .07)), rgba(22, 26, 33, .94);
+  border: 1px solid color-mix(in srgb, var(--ss-calchat-ai) 50%, var(--ss-line));
+  backdrop-filter: blur(22px) saturate(120%); -webkit-backdrop-filter: blur(22px) saturate(120%);
+  box-shadow: 0 -14px 28px -14px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .25); transition: border-color .25s; }
+.ss-calchat:focus-within .ss-calchat-dock { border-color: var(--ss-calchat-ai); }
+
+.ss-calchat .oi { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- input row ---- */
+.ss-calchat-bar { position: relative; display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 10px 0 20px; }
+.ss-calchat-spark { flex: none; display: flex; font-size: 20px; color: var(--ss-calchat-ai); }
+.ss-calchat-input { flex: 1; min-width: 0; height: 100%; padding: 0; background: none; border: 0; outline: 0; color: var(--ss-ink);
+  font: 500 16px/1 var(--ss-font); letter-spacing: .03em; text-overflow: ellipsis; }
+.ss-calchat-input::placeholder { color: var(--ss-faint); opacity: 1; }
+.ss-calchat-send { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; cursor: pointer;
+  background: var(--ss-calchat-ai); color: #100d24; border: 1px solid var(--ss-calchat-ai); border-radius: var(--ss-radius);
+  transition: background .2s, color .2s, border-color .2s, opacity .2s; }
+.ss-calchat-send:hover:not(:disabled) { background: transparent; color: var(--ss-calchat-ai); }
+.ss-calchat-send:focus-visible, .ss-calchat-clear:focus-visible, .ss-calchat-view:focus-visible, .ss-calchat-sugg-chip:focus-visible { outline: 1px solid var(--ss-ink); outline-offset: 2px; }
+.ss-calchat-send:disabled { cursor: default; background: transparent; color: var(--ss-faint); border-color: var(--ss-line); }
+.ss-calchat-send-icon { display: flex; font-size: 18px; }
+.ss-calchat-arrow { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Sending: the field dims and a quiet status sits beside the button. */
+.ss-calchat-busy { display: none; flex: none; align-items: center; gap: 8px; color: var(--ss-calchat-ai);
+  font: 600 12px/1 var(--ss-font); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.ss-calchat.is-sending .ss-calchat-busy { display: inline-flex; }
+.ss-calchat.is-sending .ss-calchat-input { color: var(--ss-faint); }
+.ss-calchat.is-sending .ss-calchat-spark { animation: ss-calchat-pulse 1.6s ease-in-out infinite; }
+.ss-calchat-dots { display: inline-flex; gap: 4px; }
+.ss-calchat-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: ss-calchat-dot 1.2s ease-in-out infinite; }
+.ss-calchat-dots i:nth-child(2) { animation-delay: .15s; }
+.ss-calchat-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes ss-calchat-dot { 0%, 70%, 100% { opacity: .25; } 35% { opacity: 1; } }
+@keyframes ss-calchat-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Not connected: the whole dock reads as unavailable; the placeholder carries the hint. */
+.ss-calchat.is-off .ss-calchat-dock { border-color: var(--ss-line); border-style: dashed; }
+.ss-calchat.is-off .ss-calchat-spark { color: var(--ss-faint); }
+.ss-calchat.is-off .ss-calchat-input { cursor: not-allowed; }
+.ss-calchat.is-off .ss-calchat-input::placeholder { color: var(--ss-muted); }
+
+/* ---- conversation strip (hidden while there is no history) ---- */
+.ss-calchat-strip { border-bottom: 1px solid var(--ss-line); }
+.ss-calchat-strip[hidden] { display: none; }
+.ss-calchat-strip-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 0 20px; }
+.ss-calchat-strip-title { font: 600 12px/1 var(--ss-font); letter-spacing: .2em; text-transform: uppercase; color: var(--ss-faint); }
+.ss-calchat-clear { padding: 5px 8px; background: none; border: 0; border-radius: 4px; cursor: pointer; color: var(--ss-muted);
+  font: 600 12px/1 var(--ss-font); letter-spacing: .14em; text-transform: uppercase; transition: color .2s; }
+.ss-calchat-clear:hover { color: var(--ss-ink); }
+.ss-calchat-list { max-height: min(232px, 30vh); overflow-y: auto; padding: 4px 20px 12px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.ss-calchat-list::-webkit-scrollbar { width: 8px; }
+.ss-calchat-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .28); border: 2px solid transparent; background-clip: padding-box; border-radius: 4px; }
+.ss-calchat-turn { display: flex; flex-direction: column; gap: 3px; }
+.ss-calchat-turn:last-child { animation: ss-calchat-in .28s ease-out; }
+@keyframes ss-calchat-in { from { opacity: 0; transform: translateY(6px); } }
+.ss-calchat-line { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; column-gap: 6px; font: 500 14px/1.5 var(--ss-font); }
+.ss-calchat-who { font: 600 12px/1.5 var(--ss-font); letter-spacing: .12em; text-transform: uppercase; color: var(--ss-faint); }
+.ss-calchat-ai .ss-calchat-who { display: flex; align-self: start; padding-top: 3px; font-size: 15px; color: var(--ss-calchat-ai); }
+.ss-calchat-me .ss-calchat-text { color: var(--ss-muted); }
+.ss-calchat-text { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ss-calchat-ai.is-ask .ss-calchat-text { color: var(--ss-amber, var(--ss-warn)); }
+.ss-calchat-ai.is-pending .ss-calchat-text { color: var(--ss-faint); animation: ss-calchat-pulse 1.6s ease-in-out infinite; }
+
+/* Event summary chip under a successful reply. */
+.ss-calchat-event { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: fit-content; max-width: 100%; margin-top: 5px; padding: 5px 6px 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--ss-teal, var(--ss-accent)) 55%, transparent); border-left-width: 3px; border-radius: 4px;
+  background: rgba(255, 255, 255, .05); font: 500 13px/1.3 var(--ss-font); white-space: normal; }
+.ss-calchat-event-icon { display: flex; font-size: 14px; color: var(--ss-teal, var(--ss-accent)); }
+.ss-calchat-event-title { font-weight: 600; color: var(--ss-ink); max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-calchat-event-when { color: var(--ss-muted); white-space: nowrap; }
+.ss-calchat-view { padding: 4px 9px; background: none; cursor: pointer; border: 1px solid var(--ss-line); border-radius: 4px; color: var(--ss-ink);
+  font: 600 12px/1 var(--ss-font); letter-spacing: .14em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
+.ss-calchat-view:hover { background: var(--ss-ink); color: #000; border-color: var(--ss-ink); }
+
+/* ---- suggestions: float just above the dock, only while it is fresh and hovered or focused ---- */
+.ss-calchat-sugg { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px;
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+.ss-calchat.is-fresh:hover .ss-calchat-sugg, .ss-calchat.is-fresh:focus-within .ss-calchat-sugg { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.ss-calchat-sugg-chip { padding: 7px 13px; cursor: pointer; border-radius: 999px; color: var(--ss-muted);
+  background: rgba(22, 26, 33, .94); border: 1px solid color-mix(in srgb, var(--ss-calchat-ai) 40%, var(--ss-line));
+  font: 500 12.5px/1.2 var(--ss-font); letter-spacing: .04em; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .7); transition: color .2s, border-color .2s; }
+.ss-calchat-sugg-chip:hover { color: var(--ss-ink); border-color: var(--ss-calchat-ai); }
+
+@media (max-width: 900px) { .ss-calchat-busy-text { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ss-calchat *, .ss-calchat { animation: none !important; transition: none !important; }
+}

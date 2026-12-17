@@ -1,0 +1,302 @@
+{
+  "id": "market-scout",
+  "name": "Market Scout",
+  "icon": "bars",
+  "description": "Conventional big-finance market news: markets, macro, the Fed and rates, currencies, commodities, banks and major deals, verified and written up as a briefing.",
+  "chat": {
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "chat"
+    ],
+    "placeholder": "Ask about markets, or say \"track JPM\" or \"less crypto, more macro\"",
+    "suggestions": [
+      "What moved markets this morning?",
+      "Explain today's Fed news like I'm an econ student",
+      "Track JPMorgan and the 10-year yield for me",
+      "What do you remember about me?"
+    ]
+  },
+  "actions": [
+    {
+      "id": "morning",
+      "label": "Morning briefing",
+      "description": "The full daily briefing: markets, macro, companies and your watchlist",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "morning"
+      ]
+    },
+    {
+      "id": "markets",
+      "label": "Markets",
+      "description": "Index moves, sectors, rates, crypto and commodities right now",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "markets"
+      ]
+    },
+    {
+      "id": "macro",
+      "label": "Macro & policy",
+      "description": "Fed, inflation, jobs, economic data and government policy",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "macro"
+      ]
+    },
+    {
+      "id": "companies",
+      "label": "Companies & earnings",
+      "description": "Company news, earnings results, deals and guidance",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "companies"
+      ]
+    },
+    {
+      "id": "watchlist",
+      "label": "Watchlist check",
+      "description": "Fresh news on only the symbols you're tracking",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "watchlist"
+      ]
+    },
+    {
+      "id": "feed",
+      "label": "Refresh feed",
+      "description": "Rebuild the feed from today's briefing and latest stories",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "feed-refresh"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "id": "briefings",
+      "title": "Briefings",
+      "type": "markdown-dir",
+      "path": "briefings"
+    },
+    {
+      "id": "stories",
+      "title": "Stories",
+      "type": "records",
+      "path": "stories.json",
+      "newestFirst": true,
+      "titleKey": "title",
+      "linkKey": "url",
+      "badgeKey": "category",
+      "fields": [
+        "date",
+        "tickers",
+        "importance",
+        "summary"
+      ],
+      "filterKey": "category"
+    },
+    {
+      "id": "memory",
+      "title": "Memory",
+      "type": "records",
+      "path": "memory.json",
+      "newestFirst": true,
+      "titleKey": "text",
+      "badgeKey": "kind",
+      "fields": [
+        "date"
+      ],
+      "filterKey": "kind",
+      "recordActions": [
+        {
+          "label": "Forget",
+          "confirm": true,
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "forget",
+            "{text}"
+          ]
+        }
+      ],
+      "views": [
+        {
+          "id": "list",
+          "title": "Cards",
+          "type": "list"
+        },
+        {
+          "id": "files",
+          "title": "Files",
+          "type": "files",
+          "path": "memory",
+          "sync": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "memory-sync"
+          ]
+        },
+        {
+          "id": "graph",
+          "title": "Graph",
+          "type": "graph",
+          "groupKey": "kind",
+          "labelKey": "text",
+          "source": "files"
+        }
+      ]
+    },
+    {
+      "id": "watchlist",
+      "title": "Watchlist",
+      "type": "records",
+      "path": "watchlist.json",
+      "titleKey": "symbol",
+      "badgeKey": "type",
+      "fields": [
+        "name",
+        "note"
+      ],
+      "filterKey": "type",
+      "recordActions": [
+        {
+          "label": "Remove",
+          "confirm": true,
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "unwatch",
+            "{symbol}"
+          ]
+        }
+      ],
+      "trackedTitle": "Symbols you track",
+      "trackedHint": "Market Scout follows these in every briefing. Add a ticker, index, rate or theme.",
+      "add": {
+        "label": "Add",
+        "placeholder": "Search for a stock, index, rate or theme, e.g. Nvidia",
+        "command": [
+          "{python}",
+          "-u",
+          "agent_cli.py",
+          "watch-json"
+        ],
+        "search": {
+          "what": "market symbols (stocks, ETFs, indexes, crypto, macro series, sectors)",
+          "types": [
+            "stock",
+            "etf",
+            "index",
+            "crypto",
+            "macro",
+            "sector"
+          ],
+          "value": "the ticker or series symbol, e.g. NVDA, ^GSPC, BTC-USD, or a short theme name like 10Y yield"
+        }
+      }
+    }
+  ],
+  "inbox": "inbox.json",
+  "feedback": {
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feedback"
+    ]
+  },
+  "schedule": {
+    "label": "Runs itself on your schedule while Northstar is open",
+    "file": "schedule.json",
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "schedule",
+      "{state}"
+    ]
+  },
+  "model": {
+    "file": "model.json",
+    "default": "claude-sonnet-5-5",
+    "options": [
+      {
+        "id": "claude-fable-5-2",
+        "label": "Fable 5.2",
+        "note": "Most capable, uses the most of your plan"
+      },
+      {
+        "id": "claude-opus-5-5",
+        "label": "Opus 5.5",
+        "note": "Very capable, heavier usage"
+      },
+      {
+        "id": "claude-sonnet-5-5",
+        "label": "Sonnet 5.5",
+        "note": "Balanced (default)"
+      },
+      {
+        "id": "claude-haiku-5-5",
+        "label": "Haiku 5.5",
+        "note": "Fastest and lightest"
+      }
+    ],
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "model",
+      "{model}"
+    ]
+  },
+  "feed": {
+    "file": "feed.json",
+    "algorithm": "feed.md",
+    "refresh": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-refresh"
+    ],
+    "vote": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-vote"
+    ],
+    "title": "Today in markets",
+    "empty": "With Autonomy on, the feed fills by itself after each scheduled run. Or press Refresh to build it now.",
+    "more": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-more"
+    ]
+  },
+  "watchlist": {
+    "file": "saved.json"
+  }
+}

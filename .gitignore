@@ -1,0 +1,42 @@
+# node
+node_modules/
+out/
+dist/
+inbox/dist/
+
+# secrets / tokens (never commit)
+.env
+*/.env
+tokens.json
+inbox/data/tokens.json
+inbox/data/credentials.json
+
+# runtime data
+inbox/data/
+actions/data/
+memory/data/
+# umem init drops host instruction files into the data dir
+memory/data/AGENTS.md
+memory/data/CLAUDE.md
+
+# python
+memory/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# os / editor
+*.log
+.DS_Store
+.venv/
+Thumbs.db
+
+# personal profile written by the app (never commit)
+memory/data/knowledge/profile.md
+
+# local settings written by the app (AI providers)
+.northstar/
+
+# notes for AI assistants stay on each person's computer
+CLAUDE.md
+AGENTS.md

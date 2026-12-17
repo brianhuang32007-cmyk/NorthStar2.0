@@ -1,0 +1,398 @@
+{
+  "id": "intern-scout",
+  "name": "Intern Scout",
+  "icon": "briefcase",
+  "description": "Finds internships that fit your resume and what you want, scores each one, tracks your applications, and watches the companies you care about.",
+  "context": {
+    "workProfile": "context/work-profile.md"
+  },
+  "watchlist": {
+    "file": "saved.json"
+  },
+  "chat": {
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "chat"
+    ],
+    "placeholder": "Ask about internships, or say \"applied to 2\" or \"more product roles\"",
+    "suggestions": [
+      "Which internships fit my resume best right now?",
+      "What deadlines do I have in the next two weeks?",
+      "What should I add to my resume for quant roles?"
+    ]
+  },
+  "actions": [
+    {
+      "id": "daily",
+      "label": "Daily run",
+      "description": "New internships that fit, upcoming deadlines, and companies that opened",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "daily"
+      ]
+    },
+    {
+      "id": "search",
+      "label": "Search more",
+      "description": "Only new internships, as many good fits as possible",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "morning"
+      ]
+    },
+    {
+      "id": "watch",
+      "label": "Check companies",
+      "description": "Careers pages of watched companies and deadlines you're tracking",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "evening"
+      ]
+    },
+    {
+      "id": "feed",
+      "label": "Refresh feed",
+      "description": "Rebuild the feed from today's finds and open deadlines",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "feed-refresh"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "id": "internships",
+      "title": "Internships",
+      "type": "records",
+      "path": "internships.json",
+      "newestFirst": true,
+      "titleKey": "title",
+      "linkKey": "url",
+      "badgeKey": "status",
+      "fields": [
+        "fit_score",
+        "season",
+        "deadline",
+        "location",
+        "pay",
+        "eligibility",
+        "why_fit",
+        "gaps"
+      ],
+      "filterKey": "status",
+      "recordActions": [
+        {
+          "label": "Interested",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "interested"
+          ]
+        },
+        {
+          "label": "Applying",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "applying"
+          ]
+        },
+        {
+          "label": "Applied",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "applied"
+          ]
+        },
+        {
+          "label": "Interviewing",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "interviewing"
+          ]
+        },
+        {
+          "label": "Offer",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "offer"
+          ]
+        },
+        {
+          "label": "Rejected",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "rejected"
+          ]
+        },
+        {
+          "label": "Not for me",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "not_interested"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "briefings",
+      "title": "Briefings",
+      "type": "markdown-dir",
+      "path": "digests"
+    },
+    {
+      "id": "memory",
+      "title": "Memory",
+      "type": "records",
+      "path": "memory.json",
+      "newestFirst": true,
+      "titleKey": "text",
+      "badgeKey": "kind",
+      "fields": [
+        "date"
+      ],
+      "filterKey": "kind",
+      "recordActions": [
+        {
+          "label": "Forget",
+          "confirm": true,
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "forget",
+            "{text}"
+          ]
+        }
+      ],
+      "views": [
+        {
+          "id": "list",
+          "title": "Cards",
+          "type": "list"
+        },
+        {
+          "id": "files",
+          "title": "Files",
+          "type": "files",
+          "path": "memory",
+          "sync": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "memory-sync"
+          ]
+        },
+        {
+          "id": "graph",
+          "title": "Graph",
+          "type": "graph",
+          "groupKey": "kind",
+          "labelKey": "text",
+          "source": "files"
+        },
+        {
+          "id": "preferences",
+          "title": "Preferences",
+          "type": "files",
+          "path": "preferences",
+          "form": true
+        }
+      ]
+    },
+    {
+      "id": "watchlist",
+      "title": "Watchlist",
+      "type": "records",
+      "path": "watchlist.json",
+      "titleKey": "name",
+      "linkKey": "url",
+      "badgeKey": "type",
+      "fields": [
+        "event_date",
+        "next_deadline",
+        "note",
+        "last_checked"
+      ],
+      "trackedTitle": "Companies you watch",
+      "trackedHint": "Intern Scout checks these companies' careers pages and tells you when internships open.",
+      "recordActions": [
+        {
+          "label": "Remove",
+          "confirm": true,
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "unwatch",
+            "{name}"
+          ]
+        }
+      ],
+      "add": {
+        "label": "Add",
+        "placeholder": "Search for a company",
+        "command": [
+          "{python}",
+          "-u",
+          "agent_cli.py",
+          "watch-json"
+        ],
+        "search": {
+          "what": "companies that hire interns (or run internship programs)",
+          "types": [
+            "big-tech",
+            "quant",
+            "finance",
+            "startup",
+            "consulting",
+            "research-lab",
+            "nonprofit",
+            "government",
+            "other"
+          ],
+          "value": "the company's name as it is commonly written"
+        }
+      }
+    }
+  ],
+  "inbox": "inbox.json",
+  "feedback": {
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feedback"
+    ]
+  },
+  "schedule": {
+    "label": "Runs itself on your schedule while Northstar is open",
+    "file": "schedule.json",
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "schedule",
+      "{state}"
+    ]
+  },
+  "model": {
+    "file": "model.json",
+    "default": "claude-sonnet-5-5",
+    "options": [
+      {
+        "id": "claude-fable-5-2",
+        "label": "Fable 5.2",
+        "note": "Most capable, uses the most of your plan"
+      },
+      {
+        "id": "claude-opus-5-5",
+        "label": "Opus 5.5",
+        "note": "Very capable, heavier usage"
+      },
+      {
+        "id": "claude-sonnet-5-5",
+        "label": "Sonnet 5.5",
+        "note": "Balanced (default)"
+      },
+      {
+        "id": "claude-haiku-5-5",
+        "label": "Haiku 5.5",
+        "note": "Fastest and lightest"
+      }
+    ],
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "model",
+      "{model}"
+    ]
+  },
+  "feed": {
+    "file": "feed.json",
+    "algorithm": "feed.md",
+    "refresh": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-refresh"
+    ],
+    "vote": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-vote"
+    ],
+    "more": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-more"
+    ],
+    "title": "Internships for you",
+    "empty": "Fill in Memory > Preferences, then press Refresh to find internships."
+  },
+  "variety": {
+    "no_repeat_days": 10,
+    "share_with": [
+      "Opportunity Agent"
+    ],
+    "host_cap_per_day": 3,
+    "angles": [
+      "early-stage and growth startups hiring interns, found on startup job boards (YC, Wellfound, Ashby, Greenhouse, Lever)",
+      "mid-size tech companies (not the famous names) with summer intern postings",
+      "national labs, space and science agencies, government and federally funded research centers",
+      "summer research programs at universities other than your own",
+      "smaller trading firms, market makers, hedge funds and fintechs (not the best-known names)",
+      "AI and ML companies and research labs with intern roles open to early undergrads",
+      "companies hiring locally, near your school",
+      "nonprofits, civic tech, climate and health tech organisations with paid internships",
+      "early-insight and first-year programs at companies not recommended recently",
+      "consulting, economics and data analytics roles at firms not recommended recently",
+      "internships in other US cities and remote roles at companies the owner has not seen",
+      "companies in industries outside tech and finance that hire software, data or quant interns (energy, biotech, logistics, sports, media)"
+    ],
+    "org_cap_per_day": 1,
+    "familiar_per_day": 3
+  }
+}

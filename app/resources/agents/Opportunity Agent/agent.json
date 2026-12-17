@@ -1,0 +1,352 @@
+{
+  "id": "opportunity-scout",
+  "name": "Opportunity Scout",
+  "icon": "compass",
+  "description": "Finds internships, research, competitions and events that fit your profile, verifies them, and posts a digest every morning.",
+  "chat": {
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "chat"
+    ],
+    "placeholder": "Ask the scout, or give feedback like \"love 2\" or \"more quant comps\"",
+    "suggestions": [
+      "What's due in the next two weeks?",
+      "Find hackathons I can join this month",
+      "What do you remember about me?"
+    ]
+  },
+  "actions": [
+    {
+      "id": "daily",
+      "label": "Daily run",
+      "description": "Both tracks: things to apply for + events in the next 2 weeks",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "daily"
+      ]
+    },
+    {
+      "id": "long",
+      "label": "Long-term",
+      "description": "Internships, competitions, programs, research",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "morning"
+      ]
+    },
+    {
+      "id": "short",
+      "label": "Short-term",
+      "description": "Events, panels and info sessions in the next 2 weeks",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "run",
+        "evening"
+      ]
+    },
+    {
+      "id": "feed",
+      "label": "Refresh feed",
+      "description": "Rebuild the feed from today's digest, events and open deadlines",
+      "command": [
+        "{python}",
+        "-u",
+        "agent_cli.py",
+        "feed-refresh"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "id": "briefings",
+      "title": "Briefings",
+      "type": "markdown-dir",
+      "path": "digests"
+    },
+    {
+      "id": "opportunities",
+      "title": "Opportunities",
+      "type": "records",
+      "path": "seen.json",
+      "newestFirst": true,
+      "titleKey": "title",
+      "linkKey": "url",
+      "badgeKey": "status",
+      "fields": [
+        "term",
+        "category",
+        "event_date",
+        "deadline",
+        "location",
+        "why_fit"
+      ],
+      "filterKey": "status",
+      "recordActions": [
+        {
+          "label": "Interested",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "interested"
+          ]
+        },
+        {
+          "label": "Applied",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "applied"
+          ]
+        },
+        {
+          "label": "Not for me",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "not_interested"
+          ]
+        },
+        {
+          "label": "Done",
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "status",
+            "{url}",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Memory",
+      "type": "records",
+      "path": "memory.json",
+      "newestFirst": true,
+      "titleKey": "text",
+      "badgeKey": "kind",
+      "fields": [
+        "date"
+      ],
+      "filterKey": "kind",
+      "recordActions": [
+        {
+          "label": "Forget",
+          "confirm": true,
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "forget",
+            "{text}"
+          ]
+        }
+      ],
+      "views": [
+        {
+          "id": "list",
+          "title": "Cards",
+          "type": "list"
+        },
+        {
+          "id": "files",
+          "title": "Files",
+          "type": "files",
+          "path": "memory",
+          "sync": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "memory-sync"
+          ]
+        },
+        {
+          "id": "graph",
+          "title": "Graph",
+          "type": "graph",
+          "groupKey": "kind",
+          "labelKey": "text",
+          "source": "files"
+        }
+      ]
+    },
+    {
+      "id": "watchlist",
+      "title": "Watchlist",
+      "type": "records",
+      "path": "watchlist.json",
+      "titleKey": "name",
+      "linkKey": "url",
+      "badgeKey": "type",
+      "fields": [
+        "next_deadline",
+        "event_date",
+        "noted_deadline",
+        "note",
+        "last_checked"
+      ],
+      "trackedTitle": "Programs you track",
+      "trackedHint": "Opportunity Scout re-checks these for new deadlines and dates.",
+      "add": {
+        "label": "Add",
+        "placeholder": "Search for a program, competition or hackathon",
+        "command": [
+          "{python}",
+          "-u",
+          "agent_cli.py",
+          "watch-json"
+        ],
+        "search": {
+          "what": "recurring opportunities (internship programs, competitions, hackathons, research programs, fellowships)",
+          "types": [
+            "program",
+            "competition",
+            "hackathon",
+            "research",
+            "fellowship",
+            "event",
+            "other"
+          ],
+          "value": "the opportunity's full name, as the organiser writes it"
+        }
+      },
+      "recordActions": [
+        {
+          "label": "Remove",
+          "confirm": true,
+          "command": [
+            "{python}",
+            "-u",
+            "agent_cli.py",
+            "unwatch",
+            "{name}"
+          ]
+        }
+      ]
+    }
+  ],
+  "inbox": "inbox.json",
+  "feedback": {
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feedback"
+    ]
+  },
+  "schedule": {
+    "label": "Runs itself on your schedule while Northstar is open",
+    "file": "schedule.json",
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "schedule",
+      "{state}"
+    ]
+  },
+  "model": {
+    "file": "model.json",
+    "default": "claude-sonnet-5-5",
+    "options": [
+      {
+        "id": "claude-fable-5-2",
+        "label": "Fable 5.2",
+        "note": "Most capable, uses the most of your plan"
+      },
+      {
+        "id": "claude-opus-5-5",
+        "label": "Opus 5.5",
+        "note": "Very capable, heavier usage"
+      },
+      {
+        "id": "claude-sonnet-5-5",
+        "label": "Sonnet 5.5",
+        "note": "Balanced (default)"
+      },
+      {
+        "id": "claude-haiku-5-5",
+        "label": "Haiku 5.5",
+        "note": "Fastest and lightest"
+      }
+    ],
+    "command": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "model",
+      "{model}"
+    ]
+  },
+  "feed": {
+    "file": "feed.json",
+    "algorithm": "feed.md",
+    "refresh": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-refresh"
+    ],
+    "vote": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-vote"
+    ],
+    "title": "What's coming up",
+    "empty": "With Autonomy on, the feed fills by itself after each scheduled run. Or press Refresh to build it now.",
+    "more": [
+      "{python}",
+      "-u",
+      "agent_cli.py",
+      "feed-more"
+    ]
+  },
+  "watchlist": {
+    "file": "saved.json"
+  },
+  "variety": {
+    "no_repeat_days": 10,
+    "share_with": [
+      "Intern Scout"
+    ],
+    "host_cap_per_day": 3,
+    "angles": [
+      "hackathons and competitions at other universities and online",
+      "research: specific labs and professors taking undergrads, REUs and national labs",
+      "national fellowships, scholarships and leadership programs open to first-years",
+      "case, trading, stock-pitch and business competitions run by clubs and companies outside your school",
+      "SF and Bay Area tech community events on Luma, Eventbrite and Meetup (meetups, demo nights, founder talks)",
+      "accelerators, pre-accelerators, student venture funds and grants at schools other than your own",
+      "conferences with student scholarships or free student tickets (AI, finance, economics, engineering)",
+      "smaller departments, institutes and student clubs not recommended recently",
+      "online programs, virtual case comps and remote fellowships open to US undergrads",
+      "nonprofit, public-sector and policy programs (think tanks, government, civic tech)",
+      "open-source programs, research challenges and Kaggle-style data competitions",
+      "industry-run student ambassador, insight-day and early-career events at companies not recommended recently"
+    ],
+    "org_cap_per_day": 1,
+    "familiar_per_day": 3
+  }
+}

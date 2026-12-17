@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/", "destination": "/api" },
+    { "source": "/agents/(.*)", "destination": "/api" }
+  ]
+}

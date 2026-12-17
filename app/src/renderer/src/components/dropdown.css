@@ -1,0 +1,42 @@
+/* Drop-downs. Every <select> in the app opens Northstar's own menu instead of the Mac's: the same look as the Inbox
+   menus. It is still the browser's real select (appearance: base-select), so arrow keys, typing to jump, Enter, Esc and
+   screen readers work as usual. Page styles only shape the closed box.
+   - <option data-note="...">  adds a quiet second line.
+   - <select class="dd-grid">  lays short options out in four columns, read downwards (the hours of a day).
+   dropdown.ts keeps a form open when Esc or a click outside is only meant for the menu. */
+:root { --menu: #1C1C1F; --menu-on: rgba(195, 161, 106, .14); --menu-on-ink: #F0E4D0; --menu-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+:root.light { --menu: #ffffff; --menu-on: rgba(201, 150, 60, .16); --menu-on-ink: #6b4a14; --menu-shadow: 0 18px 50px rgba(16, 16, 19, .18); }
+
+select, ::picker(select) { appearance: base-select; }
+select { align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap; text-align: left; cursor: pointer; }
+select:disabled { cursor: default; }
+select::picker-icon {
+  content: ""; flex: none; width: 10px; height: 10px; background: currentColor; opacity: .65; transition: rotate .16s ease-out;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 3.2 5 6.8l3.5-3.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+select:open::picker-icon { rotate: 180deg; }
+
+::picker(select) {
+  box-sizing: border-box; min-width: max(anchor-size(width), 170px); max-width: 340px; max-height: 340px; margin: 6px 0; padding: 6px; overflow: auto;
+  border: 0.8px solid var(--line); border-radius: 14px; background: var(--menu); color: var(--warm); box-shadow: var(--menu-shadow);
+  position-try-order: normal;                                    /* downwards, and upwards only when there is no room below */
+  font: 500 13.5px/1.3 var(--font-sans); letter-spacing: -0.005em; scrollbar-width: thin;
+  opacity: 0; translate: 0 -4px; transition: opacity .14s ease-out, translate .14s ease-out, display .14s allow-discrete, overlay .14s allow-discrete;
+}
+::picker(select):popover-open { opacity: 1; translate: 0 0; }
+@starting-style { ::picker(select):popover-open { opacity: 0; translate: 0 -4px; } }
+
+option { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 34px; padding: 8px 12px; border-radius: 9px; background: none; color: inherit; cursor: pointer; white-space: normal; }
+option:hover, option:focus-visible { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); outline: none; }
+option:checked { background: var(--menu-on); color: var(--menu-on-ink); }
+option:disabled { opacity: .38; cursor: default; background: none; }
+option::checkmark {
+  content: ""; order: 1; flex: none; width: 12px; height: 12px; margin-left: auto; background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.4 4.8 9.2 10 3.4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+option[data-note]::after { content: attr(data-note); order: 2; flex-basis: 100%; font-weight: 400; font-size: 12px; color: var(--muted); }
+
+.dd-grid::picker(select) { grid-auto-flow: column; grid-template-rows: repeat(6, auto); gap: 2px; max-width: none; }
+.dd-grid:open::picker(select) { display: grid; }
+.dd-grid option { justify-content: center; min-height: 32px; padding: 7px 12px; font-variant-numeric: tabular-nums; }
+.dd-grid option::checkmark { display: none; }

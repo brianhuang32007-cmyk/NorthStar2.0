@@ -1,0 +1,77 @@
+/* Light mode of the Starship pages (.ss.ss-light). The rest of the window is in styles.css (:root.light). */
+.ss.ss-light {
+  --ss-bg: #f5f3ee; --ss-surface: #ffffff; --ss-raised: #f0ede6;
+  --ss-ink: #101013; --ss-warm: #26262b; --ss-muted: #55565f; --ss-faint: #5f606a;
+  --ss-line: rgba(16, 16, 19, 0.17); --ss-line-strong: rgba(16, 16, 19, 0.38);
+  --ss-glass: rgba(16, 16, 19, 0.04); --ss-glass-2: rgba(16, 16, 19, 0.07); --ss-glass-line: rgba(16, 16, 19, 0.21);
+  --ss-accent: #b84620; --ss-gold: #6b4a14;
+  --ss-blue: #b84620; --ss-violet: #b84620; --ss-teal: #b84620; --ss-amber: #8a5412; --ss-rose: #b84620; --ss-green: #19704a;
+  --ss-ok: #19704a; --ss-warn: #8a5412; --ss-bad: #b03030;
+  color: var(--ss-ink); color-scheme: light;
+}
+.ss.ss-light ::selection { background: rgba(184, 70, 32, 0.25); }
+.ss.ss-light * { scrollbar-color: rgba(16, 16, 19, .22) transparent; }
+
+/* buttons */
+.ss.ss-light .ss-btn, .ss.ss-light button[class*="-btn"], .ss.ss-light a[class*="-btn"] { border-color: rgba(16, 16, 19, .28); background: rgba(255, 255, 255, .7); color: var(--ss-ink); }
+.ss.ss-light .ss-btn:hover, .ss.ss-light button[class*="-btn"]:hover { background: rgba(16, 16, 19, .06); color: var(--ss-ink); border-color: rgba(16, 16, 19, .38); }
+.ss.ss-light .ss-btn-solid, .ss.ss-light .ss-btn.ss-btn-solid, .ss.ss-light .ss-btn-solid:hover, .ss.ss-light .ss-btn.ss-btn-solid:hover { background: #101013; color: #ffffff; border-color: #101013; }
+
+/* surfaces */
+.ss.ss-light .ss-panel, .ss.ss-light [class*="-panel"]:not([class*="-panel-"]), .ss.ss-light [class*="-card"]:not([class*="-card-"]) {
+  background: var(--ss-surface); border-color: var(--ss-line); box-shadow: 0 12px 40px rgba(16, 16, 19, .07), inset 0 1px 0 rgba(255, 255, 255, .8); }
+.ss.ss-light .ss-chip, .ss.ss-light [class*="-chip"]:not([class*="-chips"]) { background: rgba(255, 255, 255, .7); border-color: var(--ss-line); color: var(--ss-muted); }
+.ss.ss-light [aria-pressed="true"], .ss.ss-light .is-on, .ss.ss-light .ss-cal-switch .ss-cal-switch-btn.ss-cal-on, .ss.ss-light .ss-cal-switch .ss-cal-switch-btn.ss-cal-on:hover,
+.ss.ss-light .ss-work-seg .ss-work-seg-btn[aria-pressed="true"], .ss.ss-light .ss-inb-chip-on { background: rgba(16, 16, 19, .09); color: var(--ss-ink); border-color: rgba(16, 16, 19, .2); }
+.ss.ss-light .ss-cal-switch, .ss.ss-light .ss-work-seg, .ss.ss-light .ss-cal-nav { background: rgba(255, 255, 255, .7); border-color: var(--ss-line); }
+.ss.ss-light .ss-cal-switch .ss-cal-switch-btn, .ss.ss-light .ss-work-seg .ss-work-seg-btn, .ss.ss-light .ss-cal-nav .ss-cal-nav-btn { background: none; border: 0; color: var(--ss-muted); }
+.ss.ss-light .ss-cal-switch .ss-cal-switch-btn:hover, .ss.ss-light .ss-work-seg .ss-work-seg-btn:hover, .ss.ss-light .ss-cal-nav .ss-cal-nav-btn:hover { background: rgba(16, 16, 19, .06); color: var(--ss-ink); }
+.ss.ss-light .ss-inb-sel, .ss.ss-light .ss-inb-view-on, .ss.ss-light [aria-selected="true"] { background: rgba(201, 150, 60, .13); color: var(--ss-gold); box-shadow: inset 0 0 0 1px rgba(160, 110, 30, .14); }
+.ss.ss-light input, .ss.ss-light textarea, .ss.ss-light select { color: var(--ss-ink); color-scheme: light; }
+
+/* dashboard / work / search */
+.ss.ss-light .ss-dash-cmd-bar { background: rgba(255, 255, 255, .8); border-color: var(--ss-glass-line); }
+.ss.ss-light .ss-work-line-fill, .ss.ss-light .ss-dash-task-fill { background: var(--ss-ink); }
+.ss.ss-light .ss-inb-avatar, .ss.ss-light .ss-work-who { background: rgba(16, 16, 19, .05); border-color: var(--ss-line); color: var(--ss-warm); }
+.ss.ss-light .ss-srch-go, .ss.ss-light .ss-calchat button[class*="send"], .ss.ss-light .ss-calchat [class*="-send"] { background: #101013; color: #fff; }
+
+/* calendar */
+.ss.ss-light .ss-cal-ev { background: rgba(184, 70, 32, .13); color: var(--ss-ink); }
+.ss.ss-light .ss-cal-ev:hover { background: rgba(184, 70, 32, .2); }
+.ss.ss-light .ss-cal-ev-live { background: rgba(168, 105, 26, .16); box-shadow: 0 0 0 1px rgba(168, 105, 26, .35); }
+.ss.ss-light .ss-calchat { background: rgba(255, 255, 255, .95); border-color: rgba(184, 70, 32, .45); box-shadow: 0 0 0 1px rgba(184, 70, 32, .1), 0 0 34px rgba(184, 70, 32, .14), 0 14px 44px rgba(16, 16, 19, .12); }
+.ss.ss-light .ss-cal-scroll { scrollbar-color: rgba(16, 16, 19, .25) transparent; }
+.ss.ss-light .ss-cal-scroll::-webkit-scrollbar-thumb { background: rgba(16, 16, 19, .2); }
+
+/* dialogs: event detail, event form, mail composer */
+.ss.ss-light .ss-caldet-overlay, .ss.ss-light .ss-mailc-overlay, .ss.ss-light [class*="calform-overlay"], .ss.ss-light [class*="calform-backdrop"] { background: rgba(40, 38, 32, .38); }
+.ss.ss-light .ss-caldet-panel, .ss.ss-light .ss-mailc-panel, .ss.ss-light .ss-calform-panel { background: #ffffff; border-color: rgba(16, 16, 19, .14); box-shadow: 0 30px 80px rgba(16, 16, 19, .22); }
+.ss.ss-light .ss-caldet-ico, .ss.ss-light .ss-caldet-avatar { background: rgba(16, 16, 19, .06); }
+.ss.ss-light .ss-caldet-close:hover, .ss.ss-light .ss-mailc-close:hover { background: rgba(16, 16, 19, .07); }
+.ss.ss-light .ss-caldet-chip { background: rgba(255, 255, 255, .8); border-color: rgba(16, 16, 19, .26); color: var(--ss-ink); }
+.ss.ss-light .ss-caldet-chip:hover { background: rgba(16, 16, 19, .06); }
+.ss.ss-light .ss-caldet-chip-main, .ss.ss-light .ss-mailc-ai-btn, .ss.ss-light .ss-calform-ai button { background: #101013; color: #ffffff; border-color: #101013; }
+.ss.ss-light .ss-mailc-mode { background: rgba(16, 16, 19, .03); }
+.ss.ss-light .ss-mailc-mode.is-on, .ss.ss-light .ss-inb-filter.ss-inb-chip-on { background: rgba(184, 70, 32, .1); border-color: rgba(184, 70, 32, .55); color: var(--ss-ink); }
+.ss.ss-light .ss-mailc-bubble-me { background: rgba(16, 16, 19, .08); }
+.ss.ss-light .ss-mailc-body { background: rgba(16, 16, 19, .025); }
+.ss.ss-light .ss-mailc-body:focus, .ss.ss-light .ss-mailc-fields:focus-within { border-color: rgba(16, 16, 19, .34); }
+.ss.ss-light .ss-mailc-error { background: rgba(194, 59, 59, .08); border-color: rgba(194, 59, 59, .4); color: #9a2424; }
+.ss.ss-light .ss-mailc-mini:hover { background: rgba(16, 16, 19, .06); }
+
+/* inbox */
+.ss.ss-light .ss-inb-account { background: rgba(255, 255, 255, .7); }
+.ss.ss-light .ss-inb-account-btn, .ss.ss-light .ss-inb-drop { background: rgba(255, 255, 255, .8); border-color: rgba(16, 16, 19, .26); color: var(--ss-ink); }
+.ss.ss-light .ss-inb-account-btn:hover, .ss.ss-light .ss-inb-drop:hover:not(:disabled), .ss.ss-light .ss-inb-filter:hover:not(:disabled) { background: rgba(16, 16, 19, .06); }
+.ss.ss-light .ss-inb-menu { background: #ffffff; border-color: rgba(16, 16, 19, .14); box-shadow: 0 18px 50px rgba(16, 16, 19, .18); }
+.ss.ss-light .ss-inb-menu-item:hover, .ss.ss-light .ss-inb-menu-item:focus-visible { background: rgba(16, 16, 19, .06); }
+.ss.ss-light .ss-inb-menu-item[aria-checked="true"] { background: rgba(201, 150, 60, .14); color: var(--ss-gold); }
+.ss.ss-light .ss-inb-msg { background: rgba(16, 16, 19, .02); }
+.ss.ss-light .ss-inb-msg-mine { background: rgba(184, 70, 32, .06); border-color: rgba(184, 70, 32, .25); }
+.ss.ss-light .ss-inb-msg-frame { border: 0.8px solid var(--ss-line); }
+.ss.ss-light .ss-inb-draft { background: var(--ss-raised); }
+
+.ss.ss-light .ss-calchat-dock { background: #ffffff; }
+.ss.ss-light .ss-calchat-send { background: #101013; color: #ffffff; border-color: #101013; }
+.ss.ss-light .ss-calchat-list::-webkit-scrollbar-thumb { background: rgba(16, 16, 19, .25); }
+.ss.ss-light .ss-calchat [class*="chip"], .ss.ss-light .ss-calchat [class*="event"] { background: rgba(16, 16, 19, .04); }
