@@ -60,11 +60,11 @@ Inbox reads Gmail and sorts every thread into AI categories: Priority, Needs rep
 
 Plan collects every task and deadline in one list, by day, by course, or everything open. Connect Canvas, import a syllabus, or just type "PS9 due Thu 11:59pm for MATH 53" and Northstar files it. Tasks it can help with get a **Northstar can help** button that starts the work, and Focus mode blocks time for what's due. A work profile (resume, syllabi, Canvas and LinkedIn) gives every agent and Search the context to fit you.
 
-### A personal search engine
+### A personal search engine that knows what you're working on
 
 ![Search: the web and your own mail, calendar, tasks and files, ranked by fit](docs/screenshots/search.jpg)
 
-Search looks through the web and your own mail, calendar, tasks and files at once, then ranks results by how well they fit you: your interests, your assignments and deadlines, and your week. Each result says why it was picked, and filters cover Research, News, Events, Opportunities, People and more. Your details go only to the AI account you chose and are never put into web searches.
+Ordinary AI search answers every person the same way. Northstar Search answers *you*: before it ranks anything, it retrieves your personal context (your profile and interests, your resume, your open assignments with their due dates, and this week's calendar) and searches your own Gmail, Calendar, Plan tasks and Mac files alongside the web. "Sources for my next paper" comes back ranked against the ECON paper due Sunday, and "internships that match my background" against your actual coursework and resume. Each result carries a one-line **why** ("fits your CS 61B project", "free during your Thursday gap"), and the answer lists exactly which parts of your context it used. Your personal details are never put into a web query. The full pipeline is in [Personal search](#personal-search-retrieval-over-your-own-context).
 
 ### Runs on the AI account you already have
 
@@ -95,6 +95,42 @@ Northstar is a local-first, multi-process system: an Electron desktop app plus t
 - **Agents:** custom agents are JSON specs with instructions, triggers, tools and per-tool approval rules, executed by the memory service with a JSONL run log. The four scouts are Python packages with an `agent.json` manifest and their own MCP servers, scheduled by the Electron main process. An MCP bridge (`dashboard-mcp.js`) exposes the Dashboard assistant's tools to Claude Code.
 - **AI engine:** one request format (Claude Code's `claude -p` interface) over the Claude CLI, the Grok CLI, the OpenAI Responses API and the Anthropic Messages API. Small and large model tiers are routed per feature, with OpenRouter or a local OpenAI-compatible model available per feature. Structured outputs (Pydantic and Zod schemas) are used everywhere a result is parsed. A loopback gateway injects credentials, so no service ever holds a key.
 - **Agent store (built, launching later):** Vercel Functions, Neon Postgres and Stripe Checkout, behind the `AGENT_STORE` feature flag.
+
+### How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Sources["What Northstar reviews"]
+    Mail["Gmail · Outlook · Slack"]
+    Cal["Google Calendar"]
+    Course["Canvas · syllabi"]
+    Files["Folders · screenshots · notes"]
+  end
+  subgraph Mac["Your Mac"]
+    Mem["Memory :7701<br/>knowledge · insights · agents"]
+    Inbox["Inbox :7702<br/>mail · calendar · messaging"]
+    Agents["Agents<br/>scouts · built by you"]
+    Review["Scans + overnight review"]
+    Cards["Dashboard<br/>For you to approve"]
+    Act["Actions :7703<br/>Sidekick · forms · desktop"]
+    Eng["AI engine + loopback gateway"]
+  end
+  You(("You"))
+  Providers["ChatGPT · Claude · Grok<br/>or your API key"]
+
+  Mail --> Inbox
+  Cal --> Inbox
+  Course --> Mem
+  Files --> Mem
+  Inbox --> Review
+  Mem --> Review
+  Agents --> Review
+  Review --> Cards --> You
+  You -- "Approve" --> Act
+  Review --> Eng --> Providers
+```
+
+Northstar is built as a loop. The inbox and memory services continuously ingest what you connect (mail, calendar, coursework, files and notes), and the agents add what they find on their own schedules. Scans and the overnight review turn all of it into proposals with prepared payloads, which land on the Dashboard and in Quick View. You approve, and the actions service executes. Every model call goes through one engine with one request format, and a loopback gateway adds the account's credentials at the last hop. Everything stays on the machine except calls to the model provider and the APIs you connect.
 
 ### Memory: retrieval, a shared knowledge base and self-improving knowledge
 
@@ -168,48 +204,122 @@ Everything is plain Markdown and SQLite that you can read and edit yourself.
 - **Style learning:** `writingstyle.md` is rebuilt from your sent mail and Slack DMs, so drafted replies sound more like you over time.
 - **Incremental ingestion:** local files are read once per change (tracked by modification time and size) and every overnight stage is checkpointed, so the knowledge base keeps improving without re-reading or re-sending anything.
 
+#### The knowledge graph
+
+![Knowledge graph: people, projects, plans, places and preferences linked into a constellation](docs/screenshots/knowledge-graph.jpg)
+
+Every note links to others with `[[wiki links]]`, and `notes.graph()` turns the knowledge folder into a graph. Nodes are notes and core files, sized by content and degree and typed by kind (person, project, plan, place, organization, preference). Edges come from two sources: explicit links, and *mentions*, where one note names another note's title on a word boundary, so connections appear even when the model didn't write a link. `GET /knowledge-graph` serves the full graph for the constellation view, and the MCP tool `related_notes` walks it, so any AI app connected to Northstar can pull the neighborhood around a person or project instead of a single isolated fact. The graph is what lets the assistant answer "what's going on with Prof. Lee" with the course, the pending advising email, the office-hours location and the plan it affects, all in one retrieval.
+
+#### Knowledge files that update themselves
+
+![The deadlines knowledge file in Profile > Files: upcoming items, missing work blocks and recently done](docs/screenshots/knowledge-files.jpg)
+
+The seven core files are the AI's working memory of your life, and you can read and edit them in **Profile > Files**:
+
+- `goals.md` holds what you're working toward.
+- `classes.md` holds courses, instructors and meeting times.
+- `deadlines.md` holds what's due, how long it takes, whether it has a calendar block, and what was recently finished.
+- `routines.md` holds when you actually work best.
+- `people.md` holds who people are and what you owe them.
+- `writingstyle.md` holds how you write.
+
+Nobody has to maintain them. After new events arrive, and again in the overnight pass, the digest rewrites only the files whose facts changed. In the screenshot above, `deadlines.md` has moved finished work into "Recently done" and flagged the items that still have no calendar block, without anyone touching it. Your edits are respected as the current version: the next digest starts from what you wrote.
+
+#### How this improves the AI's memory over time
+
+Most AI memory is either a growing transcript that gets slower and noisier, or a profile you fill in once that goes stale. Northstar's is a maintained knowledge base, and every part of it improves recall:
+
+- **Compaction instead of accumulation:** raw events stay searchable in the FTS5 log, but the knowledge files are rewritten into short, current summaries capped at 60 lines each. The model reads the state of your life, not an archive of everything that happened.
+- **Connections instead of isolated facts:** consolidation folds new material into person, project and plan notes and links them, so retrieval returns a neighborhood of related context, not one matching line.
+- **Corrections flow back in:** your edits to any file and your approvals and dismissals become the new ground truth, so a wrong inference is fixed once rather than repeated.
+- **Better context, same budget:** because the files stay compact and ranked retrieval picks only the relevant ones, `/context` fits more of what matters into the same character budget as your history grows.
+- **Shared across every agent and app:** an improvement learned by the inbox is immediately available to Search, the scouts, your custom agents, and any MCP client, so the whole system gets smarter together.
+
 **Privacy built into memory.** Secrets matching common key and token patterns are redacted before anything is mirrored, card-like numbers are caught with a Luhn check before local-file summaries are stored, and emails and phone numbers are scrubbed from agent context. In mock mode, every ranking and detection path runs deterministically with no model at all, which is how the full pipeline is tested.
 
-### How it fits together
+### Personal search: retrieval over your own context
+
+Search is a two-stage retrieval-augmented pipeline in the Electron main process (`app/src/main/starship/search.js`), built to beat general-purpose AI search on the one thing those can't see: you.
 
 ```mermaid
 flowchart LR
-  subgraph Sources["What Northstar reviews"]
-    Mail["Gmail · Outlook · Slack"]
-    Cal["Google Calendar"]
-    Course["Canvas · syllabi"]
-    Files["Folders · screenshots · notes"]
+  Q["Your query<br/>+ filters: category, time, region"]
+  subgraph S1["Stage 1: local retrieval (no AI, parallel)"]
+    T["Plan tasks"]
+    G["Gmail<br/>(time-windowed query)"]
+    C["Google Calendar"]
+    F["Mac files<br/>(Spotlight mdfind)"]
+    X["Personal context<br/>profile · resume · open tasks · this week"]
   end
-  subgraph Mac["Your Mac"]
-    Mem["Memory :7701<br/>knowledge · insights · agents"]
-    Inbox["Inbox :7702<br/>mail · calendar · messaging"]
-    Agents["Agents<br/>scouts · built by you"]
-    Review["Scans + overnight review"]
-    Cards["Dashboard<br/>For you to approve"]
-    Act["Actions :7703<br/>Sidekick · forms · desktop"]
-    Eng["AI engine + loopback gateway"]
+  subgraph S2["Stage 2: AI search + joint ranking"]
+    W["Web search<br/>(no personal details in queries)"]
+    R["Rank web + local together<br/>by relevance AND fit"]
   end
-  You(("You"))
-  Providers["ChatGPT · Claude · Grok<br/>or your API key"]
-
-  Mail --> Inbox
-  Cal --> Inbox
-  Course --> Mem
-  Files --> Mem
-  Inbox --> Review
-  Mem --> Review
-  Agents --> Review
-  Review --> Cards --> You
-  You -- "Approve" --> Act
-  Review --> Eng --> Providers
+  O["Answer with citations [1][2]<br/>results with why + score<br/>related searches<br/>context used"]
+  Q --> T & G & C & F & X
+  T & G & C & F --> R
+  X --> R
+  Q --> W --> R --> O
 ```
 
-Northstar is built as a loop. The inbox and memory services continuously ingest what you connect (mail, calendar, coursework, files and notes), and the agents add what they find on their own schedules. Scans and the overnight review turn all of it into proposals with prepared payloads, which land on the Dashboard and in Quick View. You approve, and the actions service executes. Every model call goes through one engine with one request format, and a loopback gateway adds the account's credentials at the last hop. Everything stays on the machine except calls to the model provider and the APIs you connect.
+- **Stage 1, local retrieval (`search:local`):** four sources are searched side by side, each with a 12-second timeout and its own error line, so one slow or disconnected source never blocks the others:
+  - Plan tasks, by keyword match and due-date window
+  - Gmail, through a time-windowed Gmail query
+  - Google Calendar, from 60 days back to 180 days ahead
+  - Mac files, through Spotlight (`mdfind`) on your home folder
+
+  Results are scored, merged and the top 40 are kept. In parallel, `buildContext()` assembles your personal context within fixed budgets: your profile and interests (up to 2,400 characters), the background from your resume and work profile (up to 2,000), up to 15 open assignments sorted by due date with their course, and up to 12 calendar events in the next 7 days.
+- **Stage 2, AI search and joint ranking (`search:ai`):** the model runs a filtered web search, then ranks web and local results *together* by how well they answer the query and how well they fit you. It returns a schema-enforced JSON object with five parts:
+  - `intent`, a one-line reading of what you actually want, using context only where it applies
+  - a cited `answer` of 2 to 5 sentences
+  - `results`, each with a `why` and a 0 to 100 `score`
+  - `related` follow-up searches
+  - `context_used`, labels for exactly which parts of your context shaped the ranking
+- **Why it beats normal AI search:** a general assistant only knows the words you typed. Northstar Search knows your deadline on Sunday, your free afternoon, your major and your inbox, so "talks this week" means talks you can actually attend and that fit your interests, and your own files and emails rank next to the web instead of in a separate app. Your own items must earn their place: a local result the model scores under 50 is dropped rather than forced in.
+- **Privacy and safety by design:** personal context goes only to your own AI account and is never logged, the model is instructed never to put names, email addresses or other people's details into web queries, and mail, file and feed text is passed as untrusted data rather than instructions, which defends against prompt injection hidden in an email. Only your query history is stored, on your Mac.
+- **The same idea everywhere:** Discover and research runs in the memory service rank web findings against your knowledge files and recent events too, and may only attach a URL that the search actually cited.
+
+### How it was built
+
+Northstar started as a four-part build kit, with one service per "machine" and a shared contract between them:
+
+1. **UI shell:** the Electron app, floating logo, chat box and screens.
+2. **Memory:** the Python service with the event store, knowledge files and insight engine.
+3. **Inbox and calendar:** the Node service for Gmail, Google Calendar, triage and drafting.
+4. **Computer use:** the actions service for forms, Sidekick and desktop control.
+
+Each part was built and tested on its own against the shared types in `contracts/` and `shared/`, then integrated with an end-to-end suite, which is why every client is fail-soft: the app keeps working when any one service is down.
+
+From there the system grew in layers:
+
+- **Real data:** a real Google connection, the Discover research stream, the course hub, briefings, the application filler and LinkedIn import.
+- **Agent builder:** the dashboard screens were replaced by an agent builder and an approval-first Dashboard.
+- **Workflows and scouts:** the Calendar, Inbox, Plan and Search workflows and the scout agents were ported in from an earlier agent app the team built, re-skinned in Northstar's design, with their backends moved into the main process.
+- **macOS-first rewrite:** native window chrome, non-activating panels that float over full-screen apps, and a notch widget.
+- **AI engine:** the single-provider AI layer (originally the OpenAI API) was replaced by the multi-provider engine and loopback gateway, so it runs on ChatGPT, Claude or Grok plans.
+- **Packaging:** a DMG that bundles Python and all three services.
+
+Several design decisions came directly from bugs:
+
+- The chat box became a fixed-size see-through overlay because resizing a window made it flash.
+- The logo stopped following the active window because it "jumped around the screen".
+- The Dashboard stopped scanning while hidden so it would not spend AI calls in the background.
+
+Testing runs at every layer:
+
+- 9 pytest suites in the memory service
+- 9 Vitest suites in the inbox service
+- a smoke script in the actions service that unit-tests the desktop safety classifier
+- an LLM connectivity check
+- a mock mode (`MOCK=1` plus the `NORTHSTAR_FAKE_*` flags) that runs every screen and every ranking and detection path deterministically on sample data, with no accounts and no model
+
+That mock mode is how the screenshots in this README were made.
 
 ### Technical highlights
 
 - **Proactive by architecture, safe by construction.** Every agent, scan and overnight pass produces proposals, not side effects. A proposal carries a prepared draft or plan plus an optional Sidekick instruction, and only an approval triggers execution, so the AI can work continuously without ever acting on its own.
 - **Retrieval before every decision, over a knowledge base that rewrites itself.** Every service reads memory through one `/context` endpoint that combines BM25 full-text search over the event log, keyword-ranked knowledge files and a universal-memory context under a fixed token budget. Behind it, schema-validated digests keep seven knowledge files and a graph of linked notes current, and approvals and dismissals feed straight back into what Northstar suggests next.
+- **Search that ranks by fit, not just relevance.** A two-stage pipeline retrieves your Plan tasks, Gmail, Calendar and Spotlight files in parallel with per-source timeouts while it assembles a budgeted personal context. A web search then runs, and the model jointly ranks web and personal results into a schema-enforced answer with citations, a per-result "why" and the exact context used, with personal details kept out of every web query.
 - **One AI interface for four providers.** Every feature, in the Electron app and in the Python and Node services, calls a single Claude Code-compatible command. The engine (`app/src/main/ai/engine.js`) maps it to the Claude CLI, the Grok CLI, the OpenAI Responses API (with ChatGPT's token-sharing sign-in for locally hosted apps) or the Anthropic Messages API, and maps small and large model requests to each provider's quick and bigger models.
 - **Credentials that never leave the main process.** API keys are encrypted with the OS keychain, and a loopback gateway on 127.0.0.1 only forwards to fixed hosts and paths, using a pass that rotates at every start. The services and agents get the pass, never the key. The Grok CLI is additionally sandboxed with an agent file that whitelists tools, plus deny rules.
 - **Safety enforced in code, not prompts.** Desktop control is opt-in, and every mouse and keyboard action passes `safety.ts`, a pure classifier with no imports and no I/O, unit-tested from the smoke script. Agent specs declare which tools need approval, and the builder cannot grant itself more.
@@ -263,6 +373,7 @@ npm run icons   # redraw the app icons
 | AI providers behind one interface | ChatGPT, Claude and Grok plans, plus OpenAI, Anthropic and xAI API keys |
 | Agents | 4 built-in scouts with 6 tabs each, plus unlimited agents built from a sentence |
 | Global quick actions | 6 hotkeys |
+| Search | 5 sources per query (web, Gmail, Calendar, Plan, Mac files) plus profile, resume, open tasks and this week's events as ranking context |
 | Memory | 3 retrievers behind one `/context` API, 7 self-updating knowledge files, a linked-note graph, MCP access for other AI apps |
 
 Screenshots come from the app running on its built-in sample data. The Intern Scout feed and the Built by you agents are design previews of those screens with sample agents.
