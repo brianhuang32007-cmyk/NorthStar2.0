@@ -376,4 +376,4 @@ npm run icons   # redraw the app icons
 | Search | 5 sources per query (web, Gmail, Calendar, Plan, Mac files) plus profile, resume, open tasks and this week's events as ranking context |
 | Memory | 3 retrievers behind one `/context` API, 7 self-updating knowledge files, a linked-note graph, MCP access for other AI apps |
 
-Screenshots come from the app running on its built-in sample data. The Intern Scout feed and the Built by you agents are design previews of those screens with sample agents.
+Screenshots come from the app running on its built-in sample data. The Intern Scout feed, the Built by you agents and the knowledge graph view are design previews built from the same sample data.
