@@ -86,13 +86,89 @@ The memory service keeps a Markdown knowledge folder, a SQLite event store and a
 
 ## Tech stack
 
-- **Desktop app:** Electron with electron-vite, React, Tailwind CSS 4, Zustand, Framer Motion and Three.js, in TypeScript. Native macOS window chrome, menu bar and Dock icon, non-activating floating panels for the logo and chat box, a notch widget, and `electron-builder` DMG packaging with Python and the services bundled.
-- **Memory service (port 7701):** Python 3.12 with FastAPI and Uvicorn, Pydantic, SQLite, APScheduler, `universal-memory` for the shared memory layer, the `cryptography` library for the vault, and the MCP Python SDK. Managed with uv.
-- **Inbox service (port 7702):** Node with Fastify, `googleapis` for Gmail and Google Calendar, Outlook and Slack connectors, Zod-validated contracts, and unpdf for attachments. Tested with Vitest.
-- **Actions service (port 7703):** Node with Fastify, Playwright for browser automation and form filling, and nut.js for native mouse, keyboard and screen control.
-- **Agents:** custom agents from JSON specs with triggers, tools and approval rules. Four Python scout agents with their own MCP servers, and an MCP bridge (`dashboard-mcp.js`) that exposes the Dashboard assistant's tools to Claude Code.
-- **AI:** one engine over Claude Code, the Grok CLI, the OpenAI Responses API and the Anthropic Messages API, with OpenRouter or a local model available per feature. A loopback gateway on 127.0.0.1 injects credentials, so the services never hold a key.
+Northstar is a local-first, multi-process system: an Electron desktop app plus three services on the loopback interface, a Python memory service, a Node inbox service and a Node actions service. All of them share one memory and one AI engine. Each layer is described below.
+
+- **Desktop app (Electron, TypeScript):** built with electron-vite, React, Tailwind CSS 4, Zustand for state, Framer Motion for transitions and Three.js for the animated onboarding scene. The main process owns windows, global hotkeys, the AI accounts and the agents. It renders native macOS chrome (traffic lights, menu bar, Dock and menu-bar icons), non-activating `NSPanel`-style floating windows for the logo and chat box, and a notch widget. The renderer talks to the main process through typed preload bridges (`window.northstar`, `window.starship`, `window.agents`) with context isolation, and `electron-builder` packages a DMG with Python and all three services bundled.
+- **Memory service (port 7701, Python 3.12):** FastAPI on Uvicorn with Pydantic models, managed with uv. This is Northstar's brain: the event store, the knowledge base, retrieval, the insight engine, custom agents, the overnight pipeline and the MCP server (see [Memory](#memory-retrieval-a-shared-knowledge-base-and-self-improving-knowledge) below). APScheduler runs the digest and overnight jobs, and the `cryptography` library powers the encrypted vault.
+- **Inbox service (port 7702, Node):** Fastify with `googleapis` for Gmail and Google Calendar, plus Outlook (Microsoft Graph) and Slack connectors, unpdf for attachment text, and Zod-validated contracts shared with the other services (`contracts/`). It triages mail into AI categories, learns your writing style, drafts replies and proposes calendar events, always reading memory first and writing what it learns back. Tested with Vitest.
+- **Actions service (port 7703, Node):** Fastify with Playwright for browser automation and form filling, and nut.js for native mouse, keyboard and screen control. This is the only process that touches the outside world, and only after an approval.
+- **Agents:** custom agents are JSON specs with instructions, triggers, tools and per-tool approval rules, executed by the memory service with a JSONL run log. The four scouts are Python packages with an `agent.json` manifest and their own MCP servers, scheduled by the Electron main process. An MCP bridge (`dashboard-mcp.js`) exposes the Dashboard assistant's tools to Claude Code.
+- **AI engine:** one request format (Claude Code's `claude -p` interface) over the Claude CLI, the Grok CLI, the OpenAI Responses API and the Anthropic Messages API. Small and large model tiers are routed per feature, with OpenRouter or a local OpenAI-compatible model available per feature. Structured outputs (Pydantic and Zod schemas) are used everywhere a result is parsed. A loopback gateway injects credentials, so no service ever holds a key.
 - **Agent store (built, launching later):** Vercel Functions, Neon Postgres and Stripe Checkout, behind the `AGENT_STORE` feature flag.
+
+### Memory: retrieval, a shared knowledge base and self-improving knowledge
+
+Northstar's proactivity depends on one thing: everything it does is grounded in what it knows about you, and what it knows gets better every day. That is the job of the memory service, a retrieval-augmented knowledge system shared by every part of the app.
+
+```mermaid
+flowchart LR
+  subgraph In["Writes (every part of Northstar)"]
+    I["Inbox: mail, calendar, Slack"]
+    A["Actions: completed tasks"]
+    L["Local folders + screenshots"]
+    D["Your approvals and dismissals"]
+  end
+  subgraph Mem["Memory service :7701"]
+    E[("Event store<br/>SQLite + FTS5")]
+    K["Knowledge files<br/>goals · classes · deadlines<br/>writing style · routines · people"]
+    N["Connected notes<br/>person · project · plan · org<br/>[[wiki links]] graph"]
+    U["universal-memory mirror"]
+    R["/context retrieval<br/>BM25 + keyword ranking<br/>+ umem, budget-trimmed"]
+    P["Digest + overnight<br/>knowledge patching"]
+  end
+  subgraph Out["Reads"]
+    AG["Agents and scouts"]
+    AS["Assistant, Inbox, Calendar,<br/>Plan, Search"]
+    MCP["Other AI apps via MCP"]
+  end
+  I --> E
+  A --> E
+  L --> E
+  D --> E
+  E --> P --> K
+  P --> N
+  E --> U
+  E --> R
+  K --> R
+  U --> R
+  R --> AG
+  R --> AS
+  N --> MCP
+  K --> MCP
+```
+
+**Retrieval-augmented generation.** No part of Northstar decides anything from the prompt alone. Before the inbox triages a thread, the calendar agent proposes an event, Sidekick fills a form or an agent runs, it calls `POST /context` with a query and gets back grounded context, assembled from three retrievers:
+
+- **Event retrieval:** every memory event (an email, meeting, task, completion, preference or fact) is indexed in a SQLite FTS5 virtual table and ranked by BM25, with newest-first tie-breaking and a `LIKE` fallback if a query can't be parsed.
+- **Knowledge retrieval:** the Markdown knowledge files are scored by query-term overlap, where the presence of a term counts most, repeats add a little, and a match in the file name gets a boost. The top files are excerpted with the matching lines first, so the model sees the most relevant facts within a tight window.
+- **Cross-tool memory:** a project-scoped context from `universal-memory` (umem), cached for 30 seconds.
+
+The three are merged and trimmed to a fixed character budget, so context stays relevant and cheap no matter how large the history grows. Generation is grounded on the output side too: Discover and Search results may only carry a URL that the web search actually cited, and an insight card quotes the memory line it came from ("people.md lists them as your CS 61B instructor").
+
+**A shared knowledge base.** The memory service is the single source of truth for the whole system. The app, the inbox and actions services, the scouts and your custom agents all write typed events into it (`POST /events`, tagged `due:`, `course:`, `key:`, `role:` and so on) and read from it, so a fact learned in one place, like a professor's name from an email or a deadline from a syllabus, is immediately available to every agent and feature. The knowledge base has three layers:
+
+- an **event log** of everything that happened
+- seven core **knowledge files** (`goals.md`, `classes.md`, `deadlines.md`, `writingstyle.md`, `routines.md`, `people.md` and a README)
+- a growing set of **connected notes**, one per person, project, plan, place, organization or preference, linked with `[[wiki links]]` into a knowledge graph
+
+It is shared beyond the app as well:
+
+- An **MCP server** (stdio, or HTTP with a revocable token) lets Claude Desktop, Cursor or any MCP client list, read and search your notes and follow their links.
+- A write-through mirror to **universal-memory** carries preferences and facts across your other AI tools.
+- An **AES-256-GCM vault** syncs an encrypted copy to your other devices through any cloud folder.
+- The scouts get a **scrubbed work-profile file** that is regenerated whenever your profile or tasks change.
+
+Everything is plain Markdown and SQLite that you can read and edit yourself.
+
+**A self-improving knowledge base.** Northstar's knowledge is not a static profile you fill in once. It rewrites itself as your life changes:
+
+- **Incremental and overnight digests:** the smart model receives the current knowledge files plus up to 200 new events and returns schema-validated full replacements only for the files that should change. Each file is capped at 60 lines, and unknown file names are rejected, so the knowledge stays compact, current and bounded instead of growing into an unreadable log.
+- **Note consolidation:** new summaries from your folders, screenshots, mail and chats are folded into the right person, project or plan notes, which creates links as new connections appear (`memory/notes.py`).
+- **Feedback learning:** every approval and dismissal is stored with the proposal. Decided cards never come back, dismissed Discover leads are excluded from future research, and the deterministic insight detectors look at what you actually do: deadlines without a work block, professors waiting on a reply, overcommitted days, skipped study blocks and recent wins. So the suggestions adapt to your real routines, not your stated ones.
+- **Style learning:** `writingstyle.md` is rebuilt from your sent mail and Slack DMs, so drafted replies sound more like you over time.
+- **Incremental ingestion:** local files are read once per change (tracked by modification time and size) and every overnight stage is checkpointed, so the knowledge base keeps improving without re-reading or re-sending anything.
+
+**Privacy built into memory.** Secrets matching common key and token patterns are redacted before anything is mirrored, card-like numbers are caught with a Luhn check before local-file summaries are stored, and emails and phone numbers are scrubbed from agent context. In mock mode, every ranking and detection path runs deterministically with no model at all, which is how the full pipeline is tested.
 
 ### How it fits together
 
@@ -133,6 +209,7 @@ Northstar is built as a loop. The inbox and memory services continuously ingest 
 ### Technical highlights
 
 - **Proactive by architecture, safe by construction.** Every agent, scan and overnight pass produces proposals, not side effects. A proposal carries a prepared draft or plan plus an optional Sidekick instruction, and only an approval triggers execution, so the AI can work continuously without ever acting on its own.
+- **Retrieval before every decision, over a knowledge base that rewrites itself.** Every service reads memory through one `/context` endpoint that combines BM25 full-text search over the event log, keyword-ranked knowledge files and a universal-memory context under a fixed token budget. Behind it, schema-validated digests keep seven knowledge files and a graph of linked notes current, and approvals and dismissals feed straight back into what Northstar suggests next.
 - **One AI interface for four providers.** Every feature, in the Electron app and in the Python and Node services, calls a single Claude Code-compatible command. The engine (`app/src/main/ai/engine.js`) maps it to the Claude CLI, the Grok CLI, the OpenAI Responses API (with ChatGPT's token-sharing sign-in for locally hosted apps) or the Anthropic Messages API, and maps small and large model requests to each provider's quick and bigger models.
 - **Credentials that never leave the main process.** API keys are encrypted with the OS keychain, and a loopback gateway on 127.0.0.1 only forwards to fixed hosts and paths, using a pass that rotates at every start. The services and agents get the pass, never the key. The Grok CLI is additionally sandboxed with an agent file that whitelists tools, plus deny rules.
 - **Safety enforced in code, not prompts.** Desktop control is opt-in, and every mouse and keyboard action passes `safety.ts`, a pure classifier with no imports and no I/O, unit-tested from the smoke script. Agent specs declare which tools need approval, and the builder cannot grant itself more.
@@ -186,5 +263,6 @@ npm run icons   # redraw the app icons
 | AI providers behind one interface | ChatGPT, Claude and Grok plans, plus OpenAI, Anthropic and xAI API keys |
 | Agents | 4 built-in scouts with 6 tabs each, plus unlimited agents built from a sentence |
 | Global quick actions | 6 hotkeys |
+| Memory | 3 retrievers behind one `/context` API, 7 self-updating knowledge files, a linked-note graph, MCP access for other AI apps |
 
 Screenshots come from the app running on its built-in sample data. The Intern Scout feed and the Built by you agents are design previews of those screens with sample agents.
